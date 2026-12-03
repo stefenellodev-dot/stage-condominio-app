@@ -4,7 +4,6 @@ import { styles } from '../../styles/theme';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { useTranslation } from '../../context/I18nContext';
-import { ROLES, ROLE_GROUPS } from '../../constants/roles';
 import { usePermissions } from '../../hooks/usePermissions';
 import { useIsMobile } from '../../hooks/useMediaQuery';
 console.log('ConciergeModule loaded');
@@ -42,7 +41,6 @@ export default function ConciergeModule() {
   const [pkgForm, setPkgForm] = useState({ unit_id: '', carrier: 'chilexpress', tracking_number: '', package_type: 'caja', pickup_pin: '', voucher_url: '' });
   const [savingPkg, setSavingPkg] = useState(false);
   const [logForm, setLogForm] = useState({ shift: 'morning', entry_type: 'rutina', title: '', description: '' });
-  const [showHandover, setShowHandover] = useState(false);
   const [savingLog, setSavingLog] = useState(false);
 
   useEffect(() => {

@@ -5,7 +5,7 @@ import { ROLES } from '../../constants/roles';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { useTranslation } from '../../context/I18nContext';
-import { formatRut, validateRut } from '../../lib/rut';
+import { validateRut } from '../../lib/rut';
 
 const emptyForm = {
   first_name: '',

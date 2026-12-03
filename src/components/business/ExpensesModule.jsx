@@ -12,7 +12,6 @@ import { paymentGatewayService } from '../../services/paymentGatewayService';
 import { PaymentGatewayModal } from '../payments/PaymentGatewayModal';
 import { PeriodCloseModal } from '../expenses/PeriodCloseModal';
 import Modal from '../ui/Modal';
-import { billPdfService } from '../../services/billPdfService';
 import { ExpenseBillDocument } from '../expenses/ExpenseBillDocument';
 
 const CATEGORIES = ['administracion', 'mantencion', 'reparacion', 'uso_consumo', 'extraordinario'];
