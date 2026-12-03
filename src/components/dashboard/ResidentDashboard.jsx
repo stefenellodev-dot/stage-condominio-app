@@ -44,13 +44,13 @@ export function ResidentDashboard({ onNavigate }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '800px', margin: '0 auto', padding: isMobile ? '12px' : '20px' }}>
-      <div style={{ backgroundColor: hasDebt ? '#7f1d1d' : '#064e3b', backgroundImage: hasDebt ? 'linear-gradient(135deg, #991b1b 0%, #450a0a 100%)' : 'linear-gradient(135deg, #059669 0%, #064e3b 100%)', color: 'var(--text-main)', borderRadius: '16px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.15)' }}>
+      <div style={{ backgroundColor: hasDebt ? 'var(--danger-dark)' : 'var(--success-dark)', backgroundImage: hasDebt ? 'linear-gradient(135deg, var(--danger-dark) 0%, var(--danger-dark) 100%)' : 'linear-gradient(135deg, var(--success) 0%, var(--success-dark) 100%)', color: 'var(--text-main)', borderRadius: '16px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.15)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
             <div style={{ fontSize: '12px', letterSpacing: '1px', opacity: 0.85, textTransform: 'uppercase' }}>{unitInfo?.condominiums?.name || 'Mi Condominio'}</div>
             <h1 style={{ margin: '4px 0 0', fontSize: '24px', fontWeight: '900' }}>Depto {unitInfo?.unit_number || '---'}</h1>
           </div>
-          <span style={{ backgroundColor: hasDebt ? '#fecaca' : '#d1fae5', color: hasDebt ? '#991b1b' : '#065f46', padding: '4px 12px', borderRadius: '20px', fontWeight: '800', fontSize: '11.5px' }}>
+          <span style={{ backgroundColor: hasDebt ? 'var(--danger-bg)' : 'var(--success-bg)', color: hasDebt ? 'var(--danger-text)' : 'var(--success-text)', padding: '4px 12px', borderRadius: '20px', fontWeight: '800', fontSize: '11.5px' }}>
             {hasDebt ? 'CUOTA PENDIENTE' : 'AL DÍA'}
           </span>
         </div>

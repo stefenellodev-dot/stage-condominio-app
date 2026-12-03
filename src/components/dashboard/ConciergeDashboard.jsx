@@ -68,7 +68,7 @@ export function ConciergeDashboard({ condominiumId, onNavigate }) {
         </div>
         <div style={{ backgroundColor: 'var(--bg-card)', padding: '16px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
           <div style={{ fontSize: '11.5px', color: 'var(--text-dim)', fontWeight: '700' }}>ESTACIONAMIENTOS VISITA</div>
-          <div style={{ fontSize: '24px', fontWeight: '800', color: stats.occupiedParking >= 10 ? '#dc2626' : '#0f172a', marginTop: '4px' }}>
+          <div style={{ fontSize: '24px', fontWeight: '800', color: stats.occupiedParking >= 10 ? 'var(--danger)' : 'var(--bg-surface)', marginTop: '4px' }}>
             {stats.occupiedParking} / {stats.totalParking}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-dim)', marginTop: '2px' }}>{stats.totalParking - stats.occupiedParking} disponibles</div>

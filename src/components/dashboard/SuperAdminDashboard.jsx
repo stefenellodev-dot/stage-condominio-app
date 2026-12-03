@@ -58,7 +58,7 @@ export function SuperAdminDashboard({ onNavigate }) {
         </div>
         <div style={{ backgroundColor: 'var(--bg-card)', padding: '16px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
           <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontWeight: '700' }}>NOTIFICACIONES EN COLA</div>
-          <div style={{ fontSize: '24px', fontWeight: '900', color: platformMetrics.outboxPending > 0 ? '#ea580c' : '#64748b', marginTop: '4px' }}>{platformMetrics.outboxPending} pendientes</div>
+          <div style={{ fontSize: '24px', fontWeight: '900', color: platformMetrics.outboxPending > 0 ? 'var(--warning)' : 'var(--text-dim)', marginTop: '4px' }}>{platformMetrics.outboxPending} pendientes</div>
           <div style={{ fontSize: '11px', color: 'var(--success-text)' }}>{platformMetrics.outboxSent} despachadas</div>
         </div>
       </div>

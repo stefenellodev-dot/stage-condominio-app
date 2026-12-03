@@ -73,7 +73,7 @@ export function AdminDashboard({ condominiumId, onNavigate }) {
         </div>
         <div style={{ backgroundColor: 'var(--bg-card)', padding: '16px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
           <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontWeight: '700', textTransform: 'uppercase' }}>Conciliaciones Pendientes</div>
-          <div style={{ fontSize: '20px', fontWeight: '800', color: pendingPaymentsCount > 0 ? '#ea580c' : '#0f172a', marginTop: '4px' }}>{pendingPaymentsCount}</div>
+          <div style={{ fontSize: '20px', fontWeight: '800', color: pendingPaymentsCount > 0 ? 'var(--warning)' : 'var(--bg-surface)', marginTop: '4px' }}>{pendingPaymentsCount}</div>
         </div>
       </div>
 
