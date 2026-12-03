@@ -1,5 +1,5 @@
 # Estado del Sistema: Mac (Código) vs Piave (Despliegue e Infraestructura)
-**Fecha de levantamiento:** 2026-12-03 10:46:16
+**Fecha de levantamiento:** 2026-12-03 10:57:41
 **Servidor Remoto (Infraestructura y Producción):** piave (100.126.211.117)
 **Host Local (Desarrollo):** dstefene1-mac
 
@@ -8,9 +8,9 @@
 ## 1. Servidor Físico Piave (Host y Recursos)
 - **HOSTNAME:** `piave`
 - **KERNEL:** `6.8.0-149-generic`
-- **UPTIME:** `up 1 week, 2 days, 14 hours, 16 minutes`
+- **UPTIME:** `up 1 week, 2 days, 14 hours, 28 minutes`
 - **DISK_USAGE:** `65G/232G (30% en uso)`
-- **RAM_USAGE:** `2205MB / 7829MB (28.2%)`
+- **RAM_USAGE:** `2229MB / 7829MB (28.5%)`
 - **PODMAN_VER:** `podman version 4.9.3`
 
 # Verificar buckets de storage
@@ -37,10 +37,10 @@ echo "" >> ""
 | :--- | :--- |
 | **Contenedor Web** | `stage-stage-condominio-app` |
 | **Estado del Contenedor** | `running` |
-| **Último Inicio / Reinicio** | `2026-12-03 13:46:04.915609231 +0000 UTC` |
+| **Último Inicio / Reinicio** | `2026-12-03 13:57:07.910341702 +0000 UTC` |
 | **Veces Reiniciado (Crash count)** | `0` |
 | **Directorio Servido (Web Root)** | `/app/dist` |
-| **Fecha de Compilación en Piave** | `2026-12-03 13:45:28.000000000 +0000` |
+| **Fecha de Compilación en Piave** | `2026-12-03 13:56:30.000000000 +0000` |
 | **Título HTML Desplegado** | `<title>Sistema de Administración de Condominios</title>` |
 | **Respuesta HTTP Puerto :3002** | `200` |
 | **Servidor Web Interno** | `` |
@@ -111,8 +111,8 @@ echo "" >> ""
 | `trading-bot-conservative` | `Up About an hour` | Up About an hour | `` |
 | `trading-bot-aggressive` | `Up About an hour` | Up About an hour | `` |
 | `trading-bot-moderate` | `Up About an hour` | Up About an hour | `` |
-| `stage-stage-condominio-app` | `Up 14 seconds (starting)
-10.89.5.118` | Up 14 seconds (starting) | `127.0.0.1:3002->3000/tcp, 100.126.211.117:3002->3000/tcp` |
+| `stage-stage-condominio-app` | `Up 36 seconds (healthy)
+10.89.5.120` | Up 36 seconds (healthy) | `127.0.0.1:3002->3000/tcp, 100.126.211.117:3002->3000/tcp` |
 
 ---
 
@@ -138,7 +138,7 @@ echo "" >> ""
 ## 6. Código Local en Mac
 - **Ruta:** `/Users/stefenello/development/stage-condominio-app`
 - **Branch Git:** `main`
-- **Último Commit:** `83ad6cc - refactor: remove 16 dead view files (*View.jsx) not imported by any orchestrator (2026-12-03 10:45:38 -0300)`
+- **Último Commit:** `a657d93 - refactor: remove dead imports/state (Concierge, Users, Expenses) (2026-12-03 10:56:42 -0300)`
 - **Archivos Pendientes de Commit:**
 ```text
 
