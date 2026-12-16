@@ -27,7 +27,7 @@ export default function CondominiumsModule() {
     id: '', management_company_id: '', name: '', rut: '', sii_property_role: '', type: 'tipo_a',
     destination: '', total_units: '', dom_certificate_number: '', dom_approval_date: '',
     reserve_fund_percentage: '5', street: '', street_number: '', region_id: '', commune_id: '',
-    region: '', commune: '', bank_id: '', bank_id: '', bank_name: '', account_type: '', account_number: '',
+    region: '', commune: '', bank_id: '', bank_name: '', account_type: '', account_number: '',
     concierge_phone: '', administration_email: '', status: 'active',
   });
 
@@ -119,7 +119,7 @@ export default function CondominiumsModule() {
     setSaving(false);
     if (error) { showError(error.message); return; }
     showSuccess('Condominio creado exitosamente');
-    setFormData({ id: '', management_company_id: '', name: '', rut: '', sii_property_role: '', type: 'tipo_a', destination: '', total_units: '', dom_certificate_number: '', dom_approval_date: '', reserve_fund_percentage: '5', street: '', street_number: '', region_id: '', commune_id: '', region: '', commune: '', bank_id: '', bank_id: '', bank_name: '', account_type: '', account_number: '', concierge_phone: '', administration_email: '', status: 'active' });
+    setFormData({ id: '', management_company_id: '', name: '', rut: '', sii_property_role: '', type: 'tipo_a', destination: '', total_units: '', dom_certificate_number: '', dom_approval_date: '', reserve_fund_percentage: '5', street: '', street_number: '', region_id: '', commune_id: '', region: '', commune: '', bank_id: '', bank_name: '', account_type: '', account_number: '', concierge_phone: '', administration_email: '', status: 'active' });
     setFormMode('list');
     loadCondominiums();
   };
@@ -233,7 +233,7 @@ export default function CondominiumsModule() {
 
   const handleCancel = () => {
     setReadOnly(false);
-    setFormData({ id: '', management_company_id: '', name: '', rut: '', sii_property_role: '', type: 'tipo_a', destination: '', total_units: '', dom_certificate_number: '', dom_approval_date: '', reserve_fund_percentage: '5', street: '', street_number: '', region_id: '', commune_id: '', region: '', commune: '', bank_id: '', bank_id: '', bank_name: '', account_type: '', account_number: '', concierge_phone: '', administration_email: '', status: 'active' });
+    setFormData({ id: '', management_company_id: '', name: '', rut: '', sii_property_role: '', type: 'tipo_a', destination: '', total_units: '', dom_certificate_number: '', dom_approval_date: '', reserve_fund_percentage: '5', street: '', street_number: '', region_id: '', commune_id: '', region: '', commune: '', bank_id: '', bank_name: '', account_type: '', account_number: '', concierge_phone: '', administration_email: '', status: 'active' });
     setFormMode('list');
   };
 
