@@ -1,5 +1,5 @@
 # Estado del Sistema: Mac (Código) vs Piave (Despliegue e Infraestructura)
-**Fecha de levantamiento:** 2026-12-17 16:35:44
+**Fecha de levantamiento:** 2026-12-17 16:37:12
 **Servidor Remoto (Infraestructura y Producción):** piave (100.126.211.117)
 **Host Local (Desarrollo):** dstefene1-mac
 
@@ -8,9 +8,9 @@
 ## 1. Servidor Físico Piave (Host y Recursos)
 - **HOSTNAME:** `piave`
 - **KERNEL:** `6.8.0-149-generic`
-- **UPTIME:** `up 3 weeks, 2 days, 20 hours, 6 minutes`
+- **UPTIME:** `up 3 weeks, 2 days, 20 hours, 7 minutes`
 - **DISK_USAGE:** `117G/232G (53% en uso)`
-- **RAM_USAGE:** `1713MB / 7829MB (21.9%)`
+- **RAM_USAGE:** `1688MB / 7829MB (21.6%)`
 - **PODMAN_VER:** `podman version 4.9.3`
 
 # Verificar buckets de storage
@@ -37,7 +37,7 @@ echo "" >> ""
 | :--- | :--- |
 | **Contenedor Web** | `stage-stage-condominio-app` |
 | **Estado del Contenedor** | `running` |
-| **Último Inicio / Reinicio** | `2026-12-17 19:35:30.539028623 +0000 UTC` |
+| **Último Inicio / Reinicio** | `2026-12-17 19:37:01.755141477 +0000 UTC` |
 | **Veces Reiniciado (Crash count)** | `0` |
 | **Directorio Servido (Web Root)** | `/app/dist` |
 | **Fecha de Compilación en Piave** | `2026-12-16 00:38:38.000000000 +0000` |
@@ -122,9 +122,10 @@ echo "" >> ""
 | `trading-bot-moderate` | `Up 13 hours` | Up 13 hours | `` |
 | `trading-bot-aggressive` | `Up 13 hours` | Up 13 hours | `` |
 | `trading-bot-conservative` | `Up 13 hours` | Up 13 hours | `` |
-| `property-intelligence-frontend` | `Up 44 minutes` | Up 44 minutes | `0.0.0.0:3000->3000/tcp` |
-| `stage-stage-condominio-app` | `Up 18 seconds (starting)
-10.89.5.130` | Up 18 seconds (starting) | `127.0.0.1:3002->3000/tcp, 100.126.211.117:3002->3000/tcp` |
+| `property-intelligence-frontend` | `Up 46 minutes` | Up 46 minutes | `0.0.0.0:3000->3000/tcp` |
+| `stage-stage-condominio-app` | `Up 20 seconds (starting)
+10.89.5.132` | Up 20 seconds (starting) | `100.126.211.117:3002->3000/tcp, 127.0.0.1:3002->3000/tcp` |
+| `systemd-caddy` | `Created` | Created | `0.0.0.0:80->80/tcp, 0.0.0.0:443->443/tcp` |
 
 ---
 
@@ -150,10 +151,10 @@ echo "" >> ""
 ## 6. Código Local en Mac
 - **Ruta:** `/Users/stefenello/development/stage-condominio-app`
 - **Branch Git:** `main`
-- **Último Commit:** `3e7afeb - fix: remove duplicate bank_id key in CondominiumsModule form state (2026-12-15 21:38:44 -0300)`
+- **Último Commit:** `dc60372 - fix: P0-1 - prevent non-superadmin users from updating their role via RLS policy (2026-12-17 16:36:34 -0300)`
 - **Archivos Pendientes de Commit:**
 ```text
-?? supabase/migrations/20261215_p01_fix_rls_profiles.sql
+
 ```
 
 ---
