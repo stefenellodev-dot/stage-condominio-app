@@ -1,5 +1,5 @@
 # Especificación de Arquitectura de Datos y Seguridad (Ley N° 21.442)
-**Última actualización confirmada en servidor Piave:** 2026-12-03 10:57:41
+**Última actualización confirmada en servidor Piave:** 2026-12-17 16:35:44
 
 ---
 
