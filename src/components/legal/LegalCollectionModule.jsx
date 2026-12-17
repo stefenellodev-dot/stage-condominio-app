@@ -3,10 +3,12 @@ import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { documentPdfService } from '../../services/documentPdfService';
 import { useIsMobile } from '../../hooks/useMediaQuery';
+import { useTranslation } from '../../context/I18nContext';
 
 export function LegalCollectionModule({ condominiumId }) {
   const { profile } = useAuth();
   const isMobile = useIsMobile();
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('cutoffs');
   const [morosityList, setMorosityList] = useState([]);
   const [periods, setPeriods] = useState([]);
@@ -44,16 +46,16 @@ export function LegalCollectionModule({ condominiumId }) {
   }, [selectedPeriodId]);
 
   const handleIssueCutoff = async (unit) => {
-    const confirm = window.confirm(`⚠️ ¿Confirmas emitir Carta de Apercibimiento Legal de Corte (Art. 20)?\n\n• Unidad: Depto ${unit.unit_number}\n• Cuotas Impagas: ${unit.unpaid_periods_count}\n• Deuda Total: ${formatCLP(unit.total_debt)}\n\nSe otorgarán 5 días corridos de plazo fatal.`);
+    const confirm = window.confirm(t('legal.confirm_cutoff', { unit: unit.unit_number, count: unit.unpaid_periods_count, debt: formatCLP(unit.total_debt) }));
     if (!confirm) return;
     try {
       setActionLoading(true);
       const { data, error } = await supabase.rpc('issue_cutoff_notice', { p_unit_id: unit.unit_id, p_admin_id: profile.id, p_service_type: 'energia_electrica', p_days_deadline: 5 });
       if (error) throw error;
-      alert(`✅ Apercibimiento generado: Folio ${data.folio}.\nPlazo fatal: ${data.deadline_date}`);
+      alert(t('legal.cutoff_success', { folio: data.folio, deadline: data.deadline_date }));
       fetchData();
     } catch (err) {
-      alert(err.message || 'Error al emitir apercibimiento.');
+      alert(err.message || t('legal.cutoff_error'));
     } finally {
       setActionLoading(false);
     }
@@ -66,7 +68,7 @@ export function LegalCollectionModule({ condominiumId }) {
       if (error) throw error;
       setCertData(data);
     } catch (err) {
-      alert(err.message || 'Error al generar certificado judicial.');
+      alert(err.message || t('legal.certificate_error'));
     } finally {
       setActionLoading(false);
     }
@@ -76,33 +78,33 @@ export function LegalCollectionModule({ condominiumId }) {
     <div style={{ maxWidth: '1100px', margin: '0 auto', padding: isMobile ? '12px' : '20px' }}>
       <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', flexWrap: 'wrap' }}>
         <button onClick={() => setActiveTab('cutoffs')} style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', fontWeight: '700', cursor: 'pointer', backgroundColor: activeTab === 'cutoffs' ? '#0f172a' : '#e2e8f0', color: activeTab === 'cutoffs' ? '#fff' : '#475569' }}>
-          ⚡ Suspensión de Suministros (Art. 20)
+          ⚡ {t('legal.tab_cutoffs')}
         </button>
         <button onClick={() => setActiveTab('jpl')} style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', fontWeight: '700', cursor: 'pointer', backgroundColor: activeTab === 'jpl' ? '#0f172a' : '#e2e8f0', color: activeTab === 'jpl' ? '#fff' : '#475569' }}>
-          ⚖️ Cobro Judicial JPL (Art. 6)
+          ⚖️ {t('legal.tab_jpl')}
         </button>
         <button onClick={() => setActiveTab('accountability')} style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', fontWeight: '700', cursor: 'pointer', backgroundColor: activeTab === 'accountability' ? '#0f172a' : '#e2e8f0', color: activeTab === 'accountability' ? '#fff' : '#475569' }}>
-          📋 Rendición de Cuentas (Art. 22)
+          📋 {t('legal.tab_accountability')}
         </button>
       </div>
 
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '30px' }}>Cargando datos legales...</div>
+        <div style={{ textAlign: 'center', padding: '30px' }}>{t('legal.loading')}</div>
       ) : activeTab === 'cutoffs' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div style={{ backgroundColor: 'var(--danger-bg)', border: '1px solid var(--danger-border)', borderRadius: '8px', padding: '12px', fontSize: '12.5px', color: 'var(--danger-text)' }}>
-            <strong>Marco Legal Art. 20:</strong> Procede suspender el servicio eléctrico a unidades con <strong>3 o más cuotas impagas</strong>, previa notificación fehaciente otorgando plazo fatal.
+            <strong>{t('legal.cutoff_legal_basis')}</strong>
           </div>
           <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '10px', border: '1px solid var(--border-subtle)', overflow: 'hidden' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
               <thead>
                 <tr style={{ backgroundColor: 'var(--bg-surface)', borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-secondary)' }}>
-                  <th style={{ padding: '10px 14px' }}>Unidad</th>
-                  <th style={{ padding: '10px 14px' }}>Copropietario</th>
-                  <th style={{ padding: '10px 14px', textAlign: 'center' }}>Cuotas Impagas</th>
-                  <th style={{ padding: '10px 14px', textAlign: 'right' }}>Deuda Total</th>
-                  <th style={{ padding: '10px 14px' }}>Estado Corte</th>
-                  <th style={{ padding: '10px 14px', textAlign: 'center' }}>Acción</th>
+                  <th style={{ padding: '10px 14px' }}>{t('legal.unit')}</th>
+                  <th style={{ padding: '10px 14px' }}>{t('legal.owner')}</th>
+                  <th style={{ padding: '10px 14px', textAlign: 'center' }}>{t('legal.unpaid_periods')}</th>
+                  <th style={{ padding: '10px 14px', textAlign: 'right' }}>{t('legal.total_debt')}</th>
+                  <th style={{ padding: '10px 14px' }}>{t('legal.cutoff_status')}</th>
+                  <th style={{ padding: '10px 14px', textAlign: 'center' }}>{t('legal.action')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -117,18 +119,18 @@ export function LegalCollectionModule({ condominiumId }) {
                     </td>
                     <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: '700', color: 'var(--text-main)' }}>{formatCLP(u.total_debt)}</td>
                     <td style={{ padding: '10px 14px' }}>
-                      {u.active_cutoff_status === 'notified' ? <span style={{ color: 'var(--warning-text)', fontWeight: '700', fontSize: '11.5px' }}>⏳ Apercibido (Vence {u.active_cutoff_deadline})</span> :
-                       u.active_cutoff_status === 'suspended' ? <span style={{ color: 'var(--danger-text)', fontWeight: '800', fontSize: '11.5px' }}>🔴 Suministro Cortado</span> :
-                       u.is_cutoff_eligible ? <span style={{ color: '#dc2626', fontWeight: '600', fontSize: '11.5px' }}>Sujeto a Corte Inmediato</span> :
-                       <span style={{ color: 'var(--text-dim)', fontSize: '11.5px' }}>Deuda regular</span>}
+                      {u.active_cutoff_status === 'notified' ? <span style={{ color: 'var(--warning-text)', fontWeight: '700', fontSize: '11.5px' }}>⏳ {t('legal.notified', { date: u.active_cutoff_deadline })}</span> :
+                       u.active_cutoff_status === 'suspended' ? <span style={{ color: 'var(--danger-text)', fontWeight: '800', fontSize: '11.5px' }}>🔴 {t('legal.suspended')}</span> :
+                       u.is_cutoff_eligible ? <span style={{ color: '#dc2626', fontWeight: '600', fontSize: '11.5px' }}>{t('legal.eligible_cutoff')}</span> :
+                       <span style={{ color: 'var(--text-dim)', fontSize: '11.5px' }}>{t('legal.regular_debt')}</span>}
                     </td>
                     <td style={{ padding: '10px 14px', textAlign: 'center' }}>
                       <div style={{ display: 'flex', gap: '4px', justifyContent: 'center', flexWrap: 'wrap' }}>
                         {u.is_cutoff_eligible && u.active_cutoff_status !== 'notified' && (
-                          <button disabled={actionLoading} onClick={() => handleIssueCutoff(u)} style={{ padding: '6px 12px', backgroundColor: 'var(--danger)', color: 'var(--text-main)', border: 'none', borderRadius: '6px', fontSize: '11.5px', fontWeight: '700', cursor: 'pointer' }}>⚡ Apercibir Corte</button>
+                          <button disabled={actionLoading} onClick={() => handleIssueCutoff(u)} style={{ padding: '6px 12px', backgroundColor: 'var(--danger)', color: 'var(--text-main)', border: 'none', borderRadius: '6px', fontSize: '11.5px', fontWeight: '700', cursor: 'pointer' }}>⚡ {t('legal.button_notify_cutoff')}</button>
                         )}
                         {u.active_cutoff_status === 'notified' && (
-                          <button onClick={() => documentPdfService.downloadCutoffNoticePdf({ condo_name: u.condo_name, unit_number: u.unit_number, total_debt: u.total_debt, unpaid_periods_count: u.unpaid_periods_count, notice_folio: 'NOT-CORTE-' + u.unit_number, deadline_date: u.active_cutoff_deadline || '5 días desde notificación', service_type: 'energia_electrica' })} style={{ padding: '6px 10px', backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)', border: 'none', borderRadius: '6px', fontSize: '11.5px', fontWeight: '700', cursor: 'pointer' }}>📥 Carta PDF (QR)</button>
+                          <button onClick={() => documentPdfService.downloadCutoffNoticePdf({ condo_name: u.condo_name, unit_number: u.unit_number, total_debt: u.total_debt, unpaid_periods_count: u.unpaid_periods_count, notice_folio: 'NOT-CORTE-' + u.unit_number, deadline_date: u.active_cutoff_deadline || '5 días desde notificación', service_type: 'energia_electrica' })} style={{ padding: '6px 10px', backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)', border: 'none', borderRadius: '6px', fontSize: '11.5px', fontWeight: '700', cursor: 'pointer' }}>📥 {t('legal.button_download_pdf')}</button>
                         )}
                       </div>
                     </td>
@@ -141,7 +143,7 @@ export function LegalCollectionModule({ condominiumId }) {
       ) : activeTab === 'jpl' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div style={{ backgroundColor: 'var(--success-bg)', border: '1px solid var(--success-border)', borderRadius: '8px', padding: '12px', fontSize: '12.5px', color: 'var(--success-text)' }}>
-            <strong>Mérito Ejecutivo (Art. 6):</strong> Las colillas de cobro constituyen <strong>título ejecutivo</strong> ante los Juzgados de Policía Local para iniciar juicio sumario de cobro.
+            <strong>{t('legal.jpl_legal_basis')}</strong>
           </div>
           {certData ? (
             <div style={{ backgroundColor: 'var(--bg-card)', border: '2px solid var(--text-main)', borderRadius: '8px', padding: '24px', fontFamily: 'serif' }}>
@@ -151,24 +153,24 @@ export function LegalCollectionModule({ condominiumId }) {
                   <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Administración de Edificios y Condominios</div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontWeight: 'bold', fontSize: '13px' }}>FOLIO: {certData.folio}</div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-dim)' }}>Fecha: {certData.issued_at}</div>
+                  <div style={{ fontWeight: 'bold', fontSize: '13px' }}>{t('legal.certificate_folio')}: {certData.folio}</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-dim)' }}>{t('legal.certificate_date')}: {certData.issued_at}</div>
                 </div>
               </div>
               <h3 style={{ textAlign: 'center', textTransform: 'uppercase', fontSize: '16px', letterSpacing: '1px', margin: '20px 0' }}>
-                Certificado de Deuda de Gastos Comunes con Mérito Ejecutivo<br />
-                <span style={{ fontSize: '12px', fontWeight: 'normal' }}>(Art. 6° Ley N° 21.442)</span>
+                {t('legal.certificate_title')}<br />
+                <span style={{ fontSize: '12px', fontWeight: 'normal' }}>{t('legal.certificate_article')}</span>
               </h3>
               <p style={{ fontSize: '13px', lineHeight: '1.6', textAlign: 'justify' }}>
-                El Administrador certifica que el copropietario de la <strong>Unidad N° {certData.unit_number}</strong> adeuda la suma de <strong>{formatCLP(certData.total_debt)} CLP</strong>, desglosada en {certData.unpaid_periods_count} períodos:
+                {t('legal.certificate_certifies', { unit: certData.unit_number, amount: formatCLP(certData.total_debt), count: certData.unpaid_periods_count })}
               </p>
               <table style={{ width: '100%', borderCollapse: 'collapse', margin: '14px 0', fontSize: '12px' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid #000', textAlign: 'left' }}>
-                    <th style={{ padding: '6px' }}>Período</th>
-                    <th style={{ padding: '6px' }}>Folio Colilla</th>
-                    <th style={{ padding: '6px' }}>Vencimiento</th>
-                    <th style={{ padding: '6px', textAlign: 'right' }}>Saldo Pendiente</th>
+                    <th style={{ padding: '6px' }}>{t('legal.certificate_period')}</th>
+                    <th style={{ padding: '6px' }}>{t('legal.certificate_folio_col')}</th>
+                    <th style={{ padding: '6px' }}>{t('legal.certificate_due')}</th>
+                    <th style={{ padding: '6px', textAlign: 'right' }}>{t('legal.certificate_balance')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -187,14 +189,14 @@ export function LegalCollectionModule({ condominiumId }) {
                 <div><div style={{ borderTop: '1px solid #000', paddingTop: '6px', fontWeight: 'bold' }}>V°B° Presidente Comité</div><div>{certData.committee_president_name}</div></div>
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '24px' }}>
-                <button onClick={() => documentPdfService.downloadJplCertificatePdf(certData)} style={{ padding: '8px 16px', backgroundColor: 'var(--primary)', color: 'var(--text-main)', border: 'none', borderRadius: '6px', fontWeight: '700', fontSize: '12px', cursor: 'pointer' }}>📥 Descargar PDF (QR)</button>
-                <button onClick={() => window.print()} style={{ padding: '8px 16px', background: '#0f172a', color: 'var(--text-main)', border: 'none', borderRadius: '6px', cursor: 'pointer' }}>🖨️ Imprimir / Guardar PDF</button>
-                <button onClick={() => setCertData(null)} style={{ padding: '8px 16px', border: '1px solid #ccc', background: '#fff', borderRadius: '6px', cursor: 'pointer' }}>Volver al Listado</button>
+                <button onClick={() => documentPdfService.downloadJplCertificatePdf(certData)} style={{ padding: '8px 16px', backgroundColor: 'var(--primary)', color: 'var(--text-main)', border: 'none', borderRadius: '6px', fontWeight: '700', fontSize: '12px', cursor: 'pointer' }}>📥 {t('legal.button_download_jpl')}</button>
+                <button onClick={() => window.print()} style={{ padding: '8px 16px', background: '#0f172a', color: 'var(--text-main)', border: 'none', borderRadius: '6px', cursor: 'pointer' }}>🖨️ {t('legal.button_print')}</button>
+                <button onClick={() => setCertData(null)} style={{ padding: '8px 16px', border: '1px solid #ccc', background: '#fff', borderRadius: '6px', cursor: 'pointer' }}>{t('legal.button_back')}</button>
               </div>
             </div>
           ) : (
             <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '10px', border: '1px solid var(--border-subtle)', padding: '16px' }}>
-              <div style={{ fontSize: '13px', fontWeight: 'bold', marginBottom: '10px' }}>Unidades con Deuda Ejecutiva Exigible:</div>
+              <div style={{ fontSize: '13px', fontWeight: 'bold', marginBottom: '10px' }}>{t('legal.units_with_debt')}</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {morosityList.filter(u => u.total_debt > 0).map(u => (
                   <div key={u.unit_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px', backgroundColor: 'var(--bg-surface)', borderRadius: '6px' }}>
@@ -203,7 +205,7 @@ export function LegalCollectionModule({ condominiumId }) {
                       <div style={{ fontSize: '12px', color: 'var(--danger-text)', fontWeight: 'bold' }}>Deuda: {formatCLP(u.total_debt)}</div>
                     </div>
                     <button onClick={() => handleGenerateCertificate(u)} disabled={actionLoading} style={{ padding: '8px 14px', backgroundColor: 'var(--primary)', color: 'var(--text-main)', border: 'none', borderRadius: '6px', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}>
-                      📜 Emitir Título Ejecutivo JPL
+                      📜 {t('legal.button_issue_executive')}
                     </button>
                   </div>
                 ))}
@@ -214,7 +216,7 @@ export function LegalCollectionModule({ condominiumId }) {
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'var(--bg-card)', padding: '12px 16px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-            <span style={{ fontSize: '13px', fontWeight: 'bold' }}>Selecciona Período a Rendir:</span>
+            <span style={{ fontSize: '13px', fontWeight: 'bold' }}>{t('legal.accountability_period')}</span>
             <select value={selectedPeriodId} onChange={(e) => setSelectedPeriodId(e.target.value)} style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid var(--border-subtle)', fontSize: '13px' }}>
               {periods.map(p => (<option key={p.id} value={p.id}>{p.period_name}</option>))}
             </select>
@@ -223,37 +225,37 @@ export function LegalCollectionModule({ condominiumId }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(4, 1fr)', gap: '10px' }}>
                 <div style={{ backgroundColor: 'var(--bg-card)', padding: '14px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontWeight: 'bold' }}>TOTAL FACTURADO</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontWeight: 'bold' }}>{t('legal.total_billed')}</div>
                   <div style={{ fontSize: '18px', fontWeight: '800', marginTop: '4px' }}>{formatCLP(accountabilityData.financial_summary.total_billed)}</div>
                 </div>
                 <div style={{ backgroundColor: 'var(--bg-card)', padding: '14px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontWeight: 'bold' }}>TOTAL RECAUDADO</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontWeight: 'bold' }}>{t('legal.total_collected')}</div>
                   <div style={{ fontSize: '18px', fontWeight: '800', color: 'var(--success-text)', marginTop: '4px' }}>{formatCLP(accountabilityData.financial_summary.total_collected)}</div>
-                  <div style={{ fontSize: '11px', color: 'var(--success-text)' }}>{accountabilityData.financial_summary.collection_rate_pct}% efectividad</div>
+                  <div style={{ fontSize: '11px', color: 'var(--success-text)' }}>{accountabilityData.financial_summary.collection_rate_pct}% {t('legal.collection_rate')}</div>
                 </div>
                 <div style={{ backgroundColor: 'var(--bg-card)', padding: '14px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontWeight: 'bold' }}>EGRESOS OPERACIONALES</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontWeight: 'bold' }}>{t('legal.operational_expenses')}</div>
                   <div style={{ fontSize: '18px', fontWeight: '800', color: 'var(--danger-text)', marginTop: '4px' }}>{formatCLP(accountabilityData.financial_summary.total_operational_expenses)}</div>
                 </div>
                 <div style={{ backgroundColor: 'var(--bg-card)', padding: '14px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontWeight: 'bold' }}>APORTE FONDO RESERVA</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontWeight: 'bold' }}>{t('legal.reserve_fund')}</div>
                   <div style={{ fontSize: '18px', fontWeight: '800', color: 'var(--primary)', marginTop: '4px' }}>{formatCLP(accountabilityData.financial_summary.reserve_fund_inflow)}</div>
                 </div>
               </div>
               <div style={{ backgroundColor: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-                <strong style={{ fontSize: '13.5px' }}>Desglose de Egresos Mensuales:</strong>
+                <strong style={{ fontSize: '13.5px' }}>{t('legal.expenses_breakdown')}</strong>
                 <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '10px', fontSize: '12.5px' }}>
                   <thead>
                     <tr style={{ backgroundColor: 'var(--bg-surface)', borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-secondary)' }}>
-                      <th style={{ padding: '8px' }}>Categoría de Gasto</th>
-                      <th style={{ padding: '8px', textAlign: 'right' }}>Monto Rendido</th>
-                      <th style={{ padding: '8px', textAlign: 'right' }}>% del Total</th>
+                      <th style={{ padding: '8px' }}>{t('legal.expense_category')}</th>
+                      <th style={{ padding: '8px', textAlign: 'right' }}>{t('legal.expense_amount')}</th>
+                      <th style={{ padding: '8px', textAlign: 'right' }}>{t('legal.expense_percentage')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {accountabilityData.expenses_breakdown.map((exp, idx) => (
                       <tr key={idx} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                        <td style={{ padding: '8px', textTransform: 'capitalize' }}>{exp.category.replace('_', ' ')}</td>
+                        <td style={{ padding: '8px', textTransform: 'capitalize' }}>{t(`legal.expense_category.${exp.category}`) || exp.category.replace('_', ' ')}</td>
                         <td style={{ padding: '8px', textAlign: 'right', fontWeight: 'bold' }}>{formatCLP(exp.total)}</td>
                         <td style={{ padding: '8px', textAlign: 'right', color: 'var(--text-dim)' }}>{exp.percentage}%</td>
                       </tr>

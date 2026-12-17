@@ -3,11 +3,13 @@ import { supabase } from '../../lib/supabase';
 import { storageService } from '../../services/storageService';
 import { useAuth } from '../../context/AuthContext';
 import { useIsMobile } from '../../hooks/useMediaQuery';
+import { useTranslation } from '../../context/I18nContext';
 import { StaffModal } from './StaffModal';
 
 export default function SecurityStaffModule() {
   const { profile, isAdmin, isSuperadmin } = useAuth();
   const isMobile = useIsMobile();
+  const { t } = useTranslation();
   const condominiumId = profile?.condominium_id;
 
   const [staffList, setStaffList] = useState([]);
@@ -54,13 +56,13 @@ export default function SecurityStaffModule() {
   const getStatusBadge = (status, days) => {
     switch (status) {
       case 'vigente':
-        return <span style={{ backgroundColor: 'var(--success-bg)', color: 'var(--success-text)', padding: '3px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '700' }}>🟢 Vigente ({days} días)</span>;
+        return <span style={{ backgroundColor: 'var(--success-bg)', color: 'var(--success-text)', padding: '3px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '700' }}>🟢 {t('security.status_vigente', { days })}</span>;
       case 'por_vencer':
-        return <span style={{ backgroundColor: '#fef3c7', color: 'var(--warning-text)', padding: '3px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '700' }}>🟡 Por Vencer ({days} días)</span>;
+        return <span style={{ backgroundColor: '#fef3c7', color: 'var(--warning-text)', padding: '3px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '700' }}>🟡 {t('security.status_por_vencer', { days })}</span>;
       case 'vencido':
-        return <span style={{ backgroundColor: 'var(--danger-bg)', color: 'var(--danger-text)', padding: '3px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '800' }}>🔴 Vencido</span>;
+        return <span style={{ backgroundColor: 'var(--danger-bg)', color: 'var(--danger-text)', padding: '3px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '800' }}>🔴 {t('security.status_vencido')}</span>;
       default:
-        return <span style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-dim)', padding: '3px 8px', borderRadius: '6px', fontSize: '11px' }}>⚪ No Acreditado</span>;
+        return <span style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-dim)', padding: '3px 8px', borderRadius: '6px', fontSize: '11px' }}>⚪ {t('security.status_no_acreditado')}</span>;
     }
   };
 
@@ -69,21 +71,21 @@ export default function SecurityStaffModule() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
         <div style={{ display: 'flex', gap: '8px' }}>
           <button onClick={() => setActiveTab('staff')} style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', fontWeight: '700', cursor: 'pointer', backgroundColor: activeTab === 'staff' ? 'var(--bg-surface)' : 'var(--bg-surface)', color: activeTab === 'staff' ? 'var(--text-main)' : 'var(--text-secondary)' }}>
-            🛡️ Personal y Semáforo OS-10
+            🛡️ {t('security.tab_staff')}
           </button>
           <button onClick={() => setActiveTab('handovers')} style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', fontWeight: '700', cursor: 'pointer', backgroundColor: activeTab === 'handovers' ? 'var(--bg-surface)' : 'var(--bg-surface)', color: activeTab === 'handovers' ? 'var(--text-main)' : 'var(--text-secondary)' }}>
-            📋 Libro de Relevos de Turno
+            📋 {t('security.tab_handovers')}
           </button>
         </div>
         {isAdminOrSuper && activeTab === 'staff' && (
           <button onClick={() => setIsModalOpen(true)} style={{ padding: '8px 16px', backgroundColor: 'var(--primary)', color: 'var(--text-main)', border: 'none', borderRadius: '6px', fontWeight: '700', cursor: 'pointer' }}>
-            + Registrar Personal
+            + {t('security.add_staff')}
           </button>
         )}
       </div>
 
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '32px', color: 'var(--text-secondary)' }}>Cargando registros de seguridad...</div>
+        <div style={{ textAlign: 'center', padding: '32px', color: 'var(--text-secondary)' }}>{t('security.loading')}</div>
       ) : activeTab === 'staff' ? (
         isMobile ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -117,13 +119,13 @@ export default function SecurityStaffModule() {
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
               <thead>
                 <tr style={{ backgroundColor: 'var(--bg-surface)', borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-secondary)' }}>
-                  <th style={{ padding: '10px 14px' }}>Colaborador</th>
-                  <th style={{ padding: '10px 14px' }}>Cargo / Jornada</th>
-                  <th style={{ padding: '10px 14px' }}>RUT</th>
-                  <th style={{ padding: '10px 14px' }}>N° Folio OS-10</th>
-                  <th style={{ padding: '10px 14px' }}>Vencimiento</th>
-                  <th style={{ padding: '10px 14px' }}>Semáforo OS-10</th>
-                  <th style={{ padding: '10px 14px', textAlign: 'center' }}>Credencial</th>
+                  <th style={{ padding: '10px 14px' }}>{t('security.staff_name')}</th>
+                  <th style={{ padding: '10px 14px' }}>{t('security.staff_role')}</th>
+                  <th style={{ padding: '10px 14px' }}>{t('security.staff_rut')}</th>
+                  <th style={{ padding: '10px 14px' }}>{t('security.staff_credential')}</th>
+                  <th style={{ padding: '10px 14px' }}>{t('security.staff_expiry')}</th>
+                  <th style={{ padding: '10px 14px' }}>{t('security.staff_status')}</th>
+                  <th style={{ padding: '10px 14px', textAlign: 'center' }}>{t('security.staff_credential_view')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -141,7 +143,7 @@ export default function SecurityStaffModule() {
                     <td style={{ padding: '10px 14px', textAlign: 'center' }}>
                       {s.os10_document_url ? (
                         <button onClick={() => handleOpenCertificate(s.os10_document_url)} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--primary)', fontWeight: 'bold' }}>
-                          Ver PDF ↗
+                          {t('security.view_pdf')}
                         </button>
                       ) : '—'}
                     </td>
@@ -157,18 +159,18 @@ export default function SecurityStaffModule() {
             <div key={h.id} style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-subtle)', borderRadius: '10px', padding: '14px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap' }}>
                 <div>
-                  <strong style={{ fontSize: '14px', color: 'var(--text-main)' }}>Relevo de Puesto: {h.shift_time?.replace(/_/g, ' ').toUpperCase()}</strong>
+                  <strong style={{ fontSize: '14px', color: 'var(--text-main)' }}>{t('security.handover_shift', { shift: h.shift_time?.replace(/_/g, ' ').toUpperCase() })}</strong>
                   <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                    Fecha y Hora: {new Date(h.handover_timestamp).toLocaleString('es-CL')}
+                    {t('security.handover_date')}: {new Date(h.handover_timestamp).toLocaleString('es-CL')}
                   </div>
                 </div>
                 <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)' }}>
-                  Saliente: <strong>{h.outgoing?.full_name}</strong> ➔ Entrante: <strong>{h.incoming?.full_name}</strong>
+                  {t('security.handover_outgoing')}: <strong>{h.outgoing?.full_name}</strong> ➔ {t('security.handover_incoming')}: <strong>{h.incoming?.full_name}</strong>
                 </div>
               </div>
               <div style={{ backgroundColor: 'var(--bg-surface)', padding: '10px', borderRadius: '6px', fontSize: '12.5px', margin: '8px 0', color: 'var(--text-secondary)' }}>
-                <div><strong>Pendientes / Novedades recibidas:</strong> {h.pending_tasks_summary || 'Sin novedades pendientes.'}</div>
-                {h.observations && <div style={{ marginTop: '4px', color: 'var(--text-dim)' }}><em>Observaciones: {h.observations}</em></div>}
+                <div><strong>{t('security.handover_pending')}: </strong> {h.pending_tasks_summary || t('security.no_pending')}</div>
+                {h.observations && <div style={{ marginTop: '4px', color: 'var(--text-dim)' }}><em>{t('security.handover_observations')}: {h.observations}</em></div>}
               </div>
             </div>
           ))}
