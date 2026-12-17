@@ -1,0 +1,9 @@
+dist/
+node_modules/
+.github/
+scripts/
+tests/
+*.md
+*.lock
+Dockerfile
+serve.json
