@@ -38,9 +38,8 @@ const emptyForm = {
   status: 'active',
 };
 
-const isValidEmail = (value) => !value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-const isValidDate = (value) => !value || !Number.isNaN(Date.parse(value));
-
+const isValidEmail = value => !value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+const isValidDate = value => !value || !Number.isNaN(Date.parse(value));
 
 export default function ManagementCompaniesModule() {
   const { isSuperadmin, isAdmin } = useAuth();
@@ -106,7 +105,7 @@ export default function ManagementCompaniesModule() {
     if (!error && data) setRegions(data);
   };
 
-  const loadCommunes = async (regionId) => {
+  const loadCommunes = async regionId => {
     const { data, error } = await supabase
       .from('communes')
       .select('id, name')
@@ -134,16 +133,16 @@ export default function ManagementCompaniesModule() {
     setPage(1);
   }, [searchTerm, filterStatus, filterMinvu]);
 
-  const handleChange = (event) => {
+  const handleChange = event => {
     const { name, value, type, checked } = event.target;
 
-    setForm((prev) => {
+    setForm(prev => {
       if (type === 'checkbox') {
         return { ...prev, [name]: checked };
       }
 
       if (name === 'regionId') {
-        const region = regions.find((item) => String(item.id) === value);
+        const region = regions.find(item => String(item.id) === value);
         return {
           ...prev,
           regionId: value,
@@ -154,7 +153,7 @@ export default function ManagementCompaniesModule() {
       }
 
       if (name === 'communeId') {
-        const commune = communes.find((item) => String(item.id) === value);
+        const commune = communes.find(item => String(item.id) === value);
         return {
           ...prev,
           communeId: value,
@@ -226,7 +225,7 @@ export default function ManagementCompaniesModule() {
     region: form.regionId ? form.region : null,
     commune: form.communeId ? form.commune : null,
     bank_id: form.bankId || null,
-  bank_name: form.bankName.trim() || null,
+    bank_name: form.bankName.trim() || null,
     account_type: form.accountType || null,
     account_number: form.accountNumber.trim() || null,
     bank_recipient_rut: form.bankRecipientRut.trim() || null,
@@ -234,7 +233,7 @@ export default function ManagementCompaniesModule() {
     deleted_at: null,
   });
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = async event => {
     event.preventDefault();
     if (!validateForm()) return;
 
@@ -274,7 +273,7 @@ export default function ManagementCompaniesModule() {
     setView('form');
   };
 
-  const handleEdit = (company) => {
+  const handleEdit = company => {
     setEditingId(company.id);
     setReadOnly(false);
     setForm({
@@ -310,7 +309,7 @@ export default function ManagementCompaniesModule() {
     setView('form');
   };
 
-  const handleView = (company) => {
+  const handleView = company => {
     setEditingId(company.id);
     setReadOnly(true);
     setForm({
@@ -353,7 +352,7 @@ export default function ManagementCompaniesModule() {
     setView('list');
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = async id => {
     if (!window.confirm(t('management_companies.delete_confirm'))) return;
 
     const { error } = await supabase
@@ -373,7 +372,7 @@ export default function ManagementCompaniesModule() {
     loadCompanies();
   };
 
-  const loadMembers = async (companyId) => {
+  const loadMembers = async companyId => {
     setMembersLoading(true);
     const { data, error } = await supabase
       .from('management_company_members')
@@ -390,7 +389,7 @@ export default function ManagementCompaniesModule() {
       return;
     }
 
-    const userIds = (data || []).map((member) => member.user_id);
+    const userIds = (data || []).map(member => member.user_id);
     const profilesById = {};
 
     if (userIds.length) {
@@ -402,14 +401,14 @@ export default function ManagementCompaniesModule() {
       if (profilesError) {
         showError(profilesError.message);
       } else {
-        (profiles || []).forEach((profile) => {
+        (profiles || []).forEach(profile => {
           profilesById[profile.id] = profile;
         });
       }
     }
 
     setMembers(
-      (data || []).map((member) => ({
+      (data || []).map(member => ({
         ...member,
         profile: profilesById[member.user_id] || null,
       }))
@@ -444,7 +443,7 @@ export default function ManagementCompaniesModule() {
     setCandidateUsers((data || []).filter(u => !existingUserIds.has(u.id)));
   };
 
-  const openMembers = (company) => {
+  const openMembers = company => {
     setSelectedCompany(company);
     setMembersView('members');
     setMemberSearch('');
@@ -458,18 +457,16 @@ export default function ManagementCompaniesModule() {
     setMembers([]);
   };
 
-  const handleAssignMember = async (userId) => {
+  const handleAssignMember = async userId => {
     if (!selectedCompany || !userId) return;
 
     setMemberSaving(userId);
-    const { error } = await supabase
-      .from('management_company_members')
-      .insert({
-        management_company_id: selectedCompany.id,
-        user_id: userId,
-        role: ROLES.ADMIN,
-        status: 'active',
-      });
+    const { error } = await supabase.from('management_company_members').insert({
+      management_company_id: selectedCompany.id,
+      user_id: userId,
+      role: ROLES.ADMIN,
+      status: 'active',
+    });
     setMemberSaving(null);
 
     if (error) {
@@ -486,7 +483,7 @@ export default function ManagementCompaniesModule() {
     if (isSuperadmin) loadCandidateUsers();
   };
 
-  const handleRemoveMember = async (memberId) => {
+  const handleRemoveMember = async memberId => {
     if (!window.confirm(t('management_companies.members_remove_confirm'))) return;
 
     const { error } = await supabase
@@ -510,7 +507,7 @@ export default function ManagementCompaniesModule() {
   const filteredCompanies = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
 
-    return companies.filter((company) => {
+    return companies.filter(company => {
       const matchesSearch =
         !term ||
         [
@@ -521,24 +518,19 @@ export default function ManagementCompaniesModule() {
           company.commune,
         ]
           .filter(Boolean)
-          .some((value) => value.toLowerCase().includes(term));
+          .some(value => value.toLowerCase().includes(term));
 
-      const matchesStatus =
-        filterStatus === 'all' || (company.status || 'active') === filterStatus;
+      const matchesStatus = filterStatus === 'all' || (company.status || 'active') === filterStatus;
 
       const matchesMinvu =
-        filterMinvu === 'all' ||
-        (company.minvu_status || 'pending') === filterMinvu;
+        filterMinvu === 'all' || (company.minvu_status || 'pending') === filterMinvu;
 
       return matchesSearch && matchesStatus && matchesMinvu;
     });
   }, [companies, searchTerm, filterStatus, filterMinvu]);
 
   const totalPages = Math.max(1, Math.ceil(filteredCompanies.length / perPage));
-  const paginatedCompanies = filteredCompanies.slice(
-    (page - 1) * perPage,
-    page * perPage
-  );
+  const paginatedCompanies = filteredCompanies.slice((page - 1) * perPage, page * perPage);
 
   if (!isSuperadmin && !isAdmin) {
     return null;
@@ -562,14 +554,25 @@ export default function ManagementCompaniesModule() {
               {readOnly
                 ? t('management_companies.view_title')
                 : editingId
-                ? t('management_companies.edit_title')
-                : t('management_companies.new_title')}
+                  ? t('management_companies.edit_title')
+                  : t('management_companies.new_title')}
             </h3>
             <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '13px' }}>
               {t('management_companies.subtitle')}
             </p>
           </div>
-          <button onClick={handleBack} style={{ padding: '4px 10px', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}>
+          <button
+            onClick={handleBack}
+            style={{
+              padding: '4px 10px',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-main)',
+              border: 'none',
+              borderRadius: '4px',
+              fontSize: '11.5px',
+              cursor: 'pointer',
+            }}
+          >
             {t('management_companies.back_to_list')}
           </button>
         </div>
@@ -581,46 +584,54 @@ export default function ManagementCompaniesModule() {
             </h4>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={styles.label} htmlFor="legalName">{t('management_companies.legal_name')}</label>
+                <label style={styles.label} htmlFor="legalName">
+                  {t('management_companies.legal_name')}
+                </label>
                 <input
-                  id="legalName" name="legalName"
+                  id="legalName"
+                  name="legalName"
                   value={form.legalName}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.input}
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="fantasyName">{t('management_companies.fantasy_name')}</label>
+                <label style={styles.label} htmlFor="fantasyName">
+                  {t('management_companies.fantasy_name')}
+                </label>
                 <input
-                  id="fantasyName" name="fantasyName"
+                  id="fantasyName"
+                  name="fantasyName"
                   value={form.fantasyName}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.input}
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="rut">{t('management_companies.rut')}</label>
+                <label style={styles.label} htmlFor="rut">
+                  {t('management_companies.rut')}
+                </label>
                 <input
-                  id="rut" name="rut"
+                  id="rut"
+                  name="rut"
                   value={form.rut}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.input}
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="businessLine">{t('management_companies.business_line')}</label>
+                <label style={styles.label} htmlFor="businessLine">
+                  {t('management_companies.business_line')}
+                </label>
                 <input
-                  id="businessLine" name="businessLine"
+                  id="businessLine"
+                  name="businessLine"
                   value={form.businessLine}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.input}
                 />
               </div>
@@ -633,36 +644,42 @@ export default function ManagementCompaniesModule() {
             </h4>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={styles.label} htmlFor="legalRepName">{t('management_companies.legal_rep_name')}</label>
+                <label style={styles.label} htmlFor="legalRepName">
+                  {t('management_companies.legal_rep_name')}
+                </label>
                 <input
-                  id="legalRepName" name="legalRepName"
+                  id="legalRepName"
+                  name="legalRepName"
                   value={form.legalRepName}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.input}
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="legalRepRut">{t('management_companies.legal_rep_rut')}</label>
+                <label style={styles.label} htmlFor="legalRepRut">
+                  {t('management_companies.legal_rep_rut')}
+                </label>
                 <input
-                  id="legalRepRut" name="legalRepRut"
+                  id="legalRepRut"
+                  name="legalRepRut"
                   value={form.legalRepRut}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.input}
                 />
               </div>
               <div style={{ gridColumn: '1 / -1' }}>
-                <label style={styles.label} htmlFor="legalRepEmail">{t('management_companies.legal_rep_email')}</label>
+                <label style={styles.label} htmlFor="legalRepEmail">
+                  {t('management_companies.legal_rep_email')}
+                </label>
                 <input
-                  id="legalRepEmail" type="email"
+                  id="legalRepEmail"
+                  type="email"
                   name="legalRepEmail"
                   value={form.legalRepEmail}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.input}
                 />
               </div>
@@ -675,24 +692,28 @@ export default function ManagementCompaniesModule() {
             </h4>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={styles.label} htmlFor="minvuRegistryNumber">{t('management_companies.minvu_number')}</label>
+                <label style={styles.label} htmlFor="minvuRegistryNumber">
+                  {t('management_companies.minvu_number')}
+                </label>
                 <input
-                  id="minvuRegistryNumber" name="minvuRegistryNumber"
+                  id="minvuRegistryNumber"
+                  name="minvuRegistryNumber"
                   value={form.minvuRegistryNumber}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.input}
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="minvuStatus">{t('management_companies.minvu_status')}</label>
+                <label style={styles.label} htmlFor="minvuStatus">
+                  {t('management_companies.minvu_status')}
+                </label>
                 <select
-                  id="minvuStatus" name="minvuStatus"
+                  id="minvuStatus"
+                  name="minvuStatus"
                   value={form.minvuStatus}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.select}
                 >
                   <option value="pending">{t('management_companies.minvu_pending')}</option>
@@ -702,19 +723,24 @@ export default function ManagementCompaniesModule() {
                 </select>
               </div>
               <div>
-                <label style={styles.label} htmlFor="minvuRegisteredAt">{t('management_companies.minvu_registered_at')}</label>
+                <label style={styles.label} htmlFor="minvuRegisteredAt">
+                  {t('management_companies.minvu_registered_at')}
+                </label>
                 <input
-                  id="minvuRegisteredAt" type="date"
+                  id="minvuRegisteredAt"
+                  type="date"
                   name="minvuRegisteredAt"
                   value={form.minvuRegisteredAt}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.input}
                 />
               </div>
               <div style={{ display: 'flex', alignItems: 'end' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }} htmlFor="email">
+                <label
+                  style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+                  htmlFor="email"
+                >
                   <input
                     type="checkbox"
                     name="hasGuaranteeInsurance"
@@ -734,48 +760,56 @@ export default function ManagementCompaniesModule() {
             </h4>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={styles.label} htmlFor="email">{t('management_companies.email')}</label>
+                <label style={styles.label} htmlFor="email">
+                  {t('management_companies.email')}
+                </label>
                 <input
-                  id="email" type="email"
+                  id="email"
+                  type="email"
                   name="email"
                   value={form.email}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.input}
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="phone">{t('management_companies.phone')}</label>
+                <label style={styles.label} htmlFor="phone">
+                  {t('management_companies.phone')}
+                </label>
                 <input
-                  id="phone" name="phone"
+                  id="phone"
+                  name="phone"
                   value={form.phone}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.input}
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="emergencyPhone">{t('management_companies.emergency_phone')}</label>
+                <label style={styles.label} htmlFor="emergencyPhone">
+                  {t('management_companies.emergency_phone')}
+                </label>
                 <input
-                  id="emergencyPhone" name="emergencyPhone"
+                  id="emergencyPhone"
+                  name="emergencyPhone"
                   value={form.emergencyPhone}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.input}
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="website">{t('management_companies.website')}</label>
+                <label style={styles.label} htmlFor="website">
+                  {t('management_companies.website')}
+                </label>
                 <input
-                  id="website" type="url"
+                  id="website"
+                  type="url"
                   name="website"
                   value={form.website}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.input}
                 />
               </div>
@@ -788,50 +822,58 @@ export default function ManagementCompaniesModule() {
             </h4>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={styles.label} htmlFor="street">{t('management_companies.street')}</label>
+                <label style={styles.label} htmlFor="street">
+                  {t('management_companies.street')}
+                </label>
                 <input
-                  id="street" name="street"
+                  id="street"
+                  name="street"
                   value={form.street}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.input}
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="streetNumber">{t('management_companies.street_number')}</label>
+                <label style={styles.label} htmlFor="streetNumber">
+                  {t('management_companies.street_number')}
+                </label>
                 <input
-                  id="streetNumber" name="streetNumber"
+                  id="streetNumber"
+                  name="streetNumber"
                   value={form.streetNumber}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.input}
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="deptOrUnit">{t('management_companies.dept_unit')}</label>
+                <label style={styles.label} htmlFor="deptOrUnit">
+                  {t('management_companies.dept_unit')}
+                </label>
                 <input
-                  id="deptOrUnit" name="deptOrUnit"
+                  id="deptOrUnit"
+                  name="deptOrUnit"
                   value={form.deptOrUnit}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.input}
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="regionId">{t('management_companies.region')}</label>
+                <label style={styles.label} htmlFor="regionId">
+                  {t('management_companies.region')}
+                </label>
                 <select
-                  id="regionId" name="regionId"
+                  id="regionId"
+                  name="regionId"
                   value={form.regionId}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.select}
                 >
                   <option value="">{t('profile.select_region')}</option>
-                  {regions.map((region) => (
+                  {regions.map(region => (
                     <option key={region.id} value={region.id}>
                       {region.name}
                     </option>
@@ -839,16 +881,19 @@ export default function ManagementCompaniesModule() {
                 </select>
               </div>
               <div>
-                <label style={styles.label} htmlFor="communeId">{t('management_companies.commune')}</label>
+                <label style={styles.label} htmlFor="communeId">
+                  {t('management_companies.commune')}
+                </label>
                 <select
-                  id="communeId" name="communeId"
+                  id="communeId"
+                  name="communeId"
                   value={form.communeId}
                   onChange={handleChange}
                   disabled={readOnly || !form.regionId}
                   style={styles.select}
                 >
                   <option value="">{t('profile.select_commune')}</option>
-                  {communes.map((commune) => (
+                  {communes.map(commune => (
                     <option key={commune.id} value={commune.id}>
                       {commune.name}
                     </option>
@@ -864,12 +909,15 @@ export default function ManagementCompaniesModule() {
             </h4>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={styles.label} htmlFor="bankId">{t('management_companies.bank_name')}</label>
+                <label style={styles.label} htmlFor="bankId">
+                  {t('management_companies.bank_name')}
+                </label>
                 <select
-                  id="bankId" name="bankId"
+                  id="bankId"
+                  name="bankId"
                   value={form.bankId || ''}
-                  onChange={(e) => {
-                    const selected = banksCatalog.find((b) => b.id === e.target.value);
+                  onChange={e => {
+                    const selected = banksCatalog.find(b => b.id === e.target.value);
                     setForm({
                       ...form,
                       bankId: selected ? selected.id : '',
@@ -880,7 +928,7 @@ export default function ManagementCompaniesModule() {
                   style={styles.select}
                 >
                   <option value="">-- Seleccionar Banco --</option>
-                  {banksCatalog.map((b) => (
+                  {banksCatalog.map(b => (
                     <option key={b.id} value={b.id}>
                       {b.name} (Cód. {b.sbif_code})
                     </option>
@@ -888,13 +936,15 @@ export default function ManagementCompaniesModule() {
                 </select>
               </div>
               <div>
-                <label style={styles.label} htmlFor="accountType">{t('management_companies.account_type')}</label>
+                <label style={styles.label} htmlFor="accountType">
+                  {t('management_companies.account_type')}
+                </label>
                 <select
-                  id="accountType" name="accountType"
+                  id="accountType"
+                  name="accountType"
                   value={form.accountType}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.select}
                 >
                   <option value="">{t('management_companies.select_option')}</option>
@@ -904,24 +954,28 @@ export default function ManagementCompaniesModule() {
                 </select>
               </div>
               <div>
-                <label style={styles.label} htmlFor="accountNumber">{t('management_companies.account_number')}</label>
+                <label style={styles.label} htmlFor="accountNumber">
+                  {t('management_companies.account_number')}
+                </label>
                 <input
-                  id="accountNumber" name="accountNumber"
+                  id="accountNumber"
+                  name="accountNumber"
                   value={form.accountNumber}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.input}
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="bankRecipientRut">{t('management_companies.bank_recipient_rut')}</label>
+                <label style={styles.label} htmlFor="bankRecipientRut">
+                  {t('management_companies.bank_recipient_rut')}
+                </label>
                 <input
-                  id="bankRecipientRut" name="bankRecipientRut"
+                  id="bankRecipientRut"
+                  name="bankRecipientRut"
                   value={form.bankRecipientRut}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.input}
                 />
               </div>
@@ -935,11 +989,11 @@ export default function ManagementCompaniesModule() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
                 <select
-                  id="status" name="status"
+                  id="status"
+                  name="status"
                   value={form.status}
                   onChange={handleChange}
                   disabled={readOnly}
-
                   style={styles.select}
                 >
                   <option value="active">{t('management_companies.active_status')}</option>
@@ -952,10 +1006,34 @@ export default function ManagementCompaniesModule() {
 
           {!readOnly ? (
             <div style={{ display: 'flex', gap: '8px' }}>
-              <button type="submit" disabled={saving} style={{ padding: '4px 10px', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}>
+              <button
+                type="submit"
+                disabled={saving}
+                style={{
+                  padding: '4px 10px',
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--text-main)',
+                  border: 'none',
+                  borderRadius: '4px',
+                  fontSize: '11.5px',
+                  cursor: 'pointer',
+                }}
+              >
                 {saving ? t('common.saving') : editingId ? t('common.save') : t('common.create')}
               </button>
-              <button type="button" onClick={handleBack} style={{ padding: '4px 10px', backgroundColor: 'var(--danger-bg)', color: 'var(--danger-text)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}>
+              <button
+                type="button"
+                onClick={handleBack}
+                style={{
+                  padding: '4px 10px',
+                  backgroundColor: 'var(--danger-bg)',
+                  color: 'var(--danger-text)',
+                  border: 'none',
+                  borderRadius: '4px',
+                  fontSize: '11.5px',
+                  cursor: 'pointer',
+                }}
+              >
                 {t('common.cancel')}
               </button>
             </div>
@@ -966,15 +1044,15 @@ export default function ManagementCompaniesModule() {
   }
 
   if (membersView === 'members' && selectedCompany) {
-    const memberUserIds = new Set(members.map((member) => member.user_id));
-    const filteredCandidates = candidateUsers.filter((user) => {
+    const memberUserIds = new Set(members.map(member => member.user_id));
+    const filteredCandidates = candidateUsers.filter(user => {
       // Exclude already-associated admins
       if (memberUserIds.has(user.id)) return false;
       const term = memberSearch.trim().toLowerCase();
       if (!term) return true;
       return [user.full_name, user.first_name, user.last_name, user.email, user.rut]
         .filter(Boolean)
-        .some((value) => value.toLowerCase().includes(term));
+        .some(value => value.toLowerCase().includes(term));
     });
 
     return (
@@ -997,7 +1075,18 @@ export default function ManagementCompaniesModule() {
               {t('management_companies.members_subtitle')}
             </p>
           </div>
-          <button onClick={closeMembers} style={{ padding: '4px 10px', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}>
+          <button
+            onClick={closeMembers}
+            style={{
+              padding: '4px 10px',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-main)',
+              border: 'none',
+              borderRadius: '4px',
+              fontSize: '11.5px',
+              cursor: 'pointer',
+            }}
+          >
             {t('management_companies.back_to_list')}
           </button>
         </div>
@@ -1006,33 +1095,63 @@ export default function ManagementCompaniesModule() {
           <table style={{ ...styles.table, tableLayout: 'fixed', minWidth: '760px' }}>
             <thead>
               <tr style={styles.thRow}>
-                <th style={{ ...styles.th, width: '28%' }}>{t('management_companies.members_col_user')}</th>
-                <th style={{ ...styles.th, width: '28%' }}>{t('management_companies.members_col_email')}</th>
-                <th style={{ ...styles.th, width: '16%' }}>{t('management_companies.members_col_rut')}</th>
-                <th style={{ ...styles.th, width: '12%', textAlign: 'center' }}>{t('management_companies.members_col_role')}</th>
-                <th style={{ ...styles.th, width: '10%', textAlign: 'center' }}>{t('management_companies.members_col_status')}</th>
-                <th style={{ ...styles.th, width: '10%', textAlign: 'center' }}>{t('management_companies.members_col_actions')}</th>
+                <th style={{ ...styles.th, width: '28%' }}>
+                  {t('management_companies.members_col_user')}
+                </th>
+                <th style={{ ...styles.th, width: '28%' }}>
+                  {t('management_companies.members_col_email')}
+                </th>
+                <th style={{ ...styles.th, width: '16%' }}>
+                  {t('management_companies.members_col_rut')}
+                </th>
+                <th style={{ ...styles.th, width: '12%', textAlign: 'center' }}>
+                  {t('management_companies.members_col_role')}
+                </th>
+                <th style={{ ...styles.th, width: '10%', textAlign: 'center' }}>
+                  {t('management_companies.members_col_status')}
+                </th>
+                <th style={{ ...styles.th, width: '10%', textAlign: 'center' }}>
+                  {t('management_companies.members_col_actions')}
+                </th>
               </tr>
             </thead>
             <tbody>
               {membersLoading ? (
                 <tr>
-                  <td colSpan="6" style={{ ...styles.td, textAlign: 'center', color: 'var(--text-dim)', padding: '24px' }}>
+                  <td
+                    colSpan="6"
+                    style={{
+                      ...styles.td,
+                      textAlign: 'center',
+                      color: 'var(--text-dim)',
+                      padding: '24px',
+                    }}
+                  >
                     {t('common.loading')}
                   </td>
                 </tr>
               ) : members.length === 0 ? (
                 <tr>
-                  <td colSpan="6" style={{ ...styles.td, textAlign: 'center', color: 'var(--text-dim)', padding: '24px' }}>
+                  <td
+                    colSpan="6"
+                    style={{
+                      ...styles.td,
+                      textAlign: 'center',
+                      color: 'var(--text-dim)',
+                      padding: '24px',
+                    }}
+                  >
                     {t('management_companies.members_empty')}
                   </td>
                 </tr>
               ) : (
-                members.map((member) => (
+                members.map(member => (
                   <tr key={member.id} style={styles.tr}>
                     <td style={styles.td}>
                       {member.profile?.full_name ||
-                        [member.profile?.first_name, member.profile?.last_name].filter(Boolean).join(' ') ||
+                        [member.profile?.first_name, member.profile?.last_name]
+                          .filter(Boolean)
+                          .join(' ') ||
                         '—'}
                     </td>
                     <td style={styles.td}>{member.profile?.email || '—'}</td>
@@ -1044,7 +1163,15 @@ export default function ManagementCompaniesModule() {
                     <td style={{ ...styles.td, textAlign: 'center' }}>
                       <button
                         onClick={() => handleRemoveMember(member.id)}
-                        style={{ padding: '4px 10px', backgroundColor: 'var(--danger-bg)', color: 'var(--danger-text)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}
+                        style={{
+                          padding: '4px 10px',
+                          backgroundColor: 'var(--danger-bg)',
+                          color: 'var(--danger-text)',
+                          border: 'none',
+                          borderRadius: '4px',
+                          fontSize: '11.5px',
+                          cursor: 'pointer',
+                        }}
                       >
                         {t('management_companies.members_remove')}
                       </button>
@@ -1057,85 +1184,99 @@ export default function ManagementCompaniesModule() {
         </div>
 
         {isSuperadmin ? (
-        <section style={{ ...styles.sectionBox, marginTop: '18px' }}>
-          <h4 style={{ margin: '0 0 12px', color: 'var(--primary)' }}>
-            {t('management_companies.members_assign_title')}
-          </h4>
-          <div style={{ marginBottom: '12px' }}>
-            <label style={styles.label} htmlFor="members_search">{t('management_companies.members_search')}</label>
-            <input
-              id="members_search"
-              type="text"
-              value={memberSearch}
-              onChange={(event) => setMemberSearch(event.target.value)}
-              disabled={readOnly}
+          <section style={{ ...styles.sectionBox, marginTop: '18px' }}>
+            <h4 style={{ margin: '0 0 12px', color: 'var(--primary)' }}>
+              {t('management_companies.members_assign_title')}
+            </h4>
+            <div style={{ marginBottom: '12px' }}>
+              <label style={styles.label} htmlFor="members_search">
+                {t('management_companies.members_search')}
+              </label>
+              <input
+                id="members_search"
+                type="text"
+                value={memberSearch}
+                onChange={event => setMemberSearch(event.target.value)}
+                disabled={readOnly}
+                style={styles.input}
+                placeholder={t('management_companies.members_search_placeholder')}
+              />
+            </div>
+            {filteredCandidates.length === 0 ? (
+              <p style={{ color: 'var(--text-secondary)', fontSize: '13px', marginTop: '10px' }}>
+                {t('management_companies.members_no_candidates')}
+              </p>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {filteredCandidates.map(user => {
+                  const alreadyAssociated = memberUserIds.has(user.id);
+                  const displayName =
+                    user.full_name ||
+                    [user.first_name, user.last_name].filter(Boolean).join(' ') ||
+                    user.email;
 
-              style={styles.input}
-              placeholder={t('management_companies.members_search_placeholder')}
-            />
-          </div>
-          {filteredCandidates.length === 0 ? (
-            <p style={{ color: 'var(--text-secondary)', fontSize: '13px', marginTop: '10px' }}>
-              {t('management_companies.members_no_candidates')}
-            </p>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {filteredCandidates.map((user) => {
-                const alreadyAssociated = memberUserIds.has(user.id);
-                const displayName =
-                  user.full_name ||
-                  [user.first_name, user.last_name].filter(Boolean).join(' ') ||
-                  user.email;
-
-                return (
-                  <div
-                    key={user.id}
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      gap: '12px',
-                      padding: '10px 12px',
-                      border: '1px solid var(--border-subtle)',
-                      borderRadius: 'var(--radius-md)',
-                      backgroundColor: 'var(--bg-surface)',
-                    }}
-                  >
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: '600', color: 'var(--text-main)' }}>
-                        {displayName}
-                      </div>
-                      <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                        {user.email}
-                      </div>
-                      {user.rut ? (
-                        <div style={{ fontSize: '11px', color: 'var(--text-dim)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
-                          {user.rut}
-                        </div>
-                      ) : null}
-                    </div>
-                    <button
-                      onClick={() => handleAssignMember(user.id)}
-                      disabled={!!memberSaving || alreadyAssociated}
+                  return (
+                    <div
+                      key={user.id}
                       style={{
-                        ...styles.buttonAction,
-                        opacity: alreadyAssociated ? 0.55 : 1,
-                        cursor: alreadyAssociated ? 'not-allowed' : 'pointer',
-                        whiteSpace: 'nowrap',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '12px',
+                        padding: '10px 12px',
+                        border: '1px solid var(--border-subtle)',
+                        borderRadius: 'var(--radius-md)',
+                        backgroundColor: 'var(--bg-surface)',
                       }}
                     >
-                      {alreadyAssociated
-                        ? t('management_companies.members_already_associated')
-                        : memberSaving === user.id
-                        ? t('management_companies.saving')
-                        : t('management_companies.members_assign_button')}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontWeight: '600', color: 'var(--text-main)' }}>
+                          {displayName}
+                        </div>
+                        <div
+                          style={{
+                            fontSize: '12px',
+                            color: 'var(--text-secondary)',
+                            marginTop: '2px',
+                          }}
+                        >
+                          {user.email}
+                        </div>
+                        {user.rut ? (
+                          <div
+                            style={{
+                              fontSize: '11px',
+                              color: 'var(--text-dim)',
+                              marginTop: '2px',
+                              fontFamily: 'var(--font-mono)',
+                            }}
+                          >
+                            {user.rut}
+                          </div>
+                        ) : null}
+                      </div>
+                      <button
+                        onClick={() => handleAssignMember(user.id)}
+                        disabled={!!memberSaving || alreadyAssociated}
+                        style={{
+                          ...styles.buttonAction,
+                          opacity: alreadyAssociated ? 0.55 : 1,
+                          cursor: alreadyAssociated ? 'not-allowed' : 'pointer',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {alreadyAssociated
+                          ? t('management_companies.members_already_associated')
+                          : memberSaving === user.id
+                            ? t('management_companies.saving')
+                            : t('management_companies.members_assign_button')}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
         ) : null}
       </div>
     );
@@ -1162,7 +1303,18 @@ export default function ManagementCompaniesModule() {
           </p>
         </div>
         {isSuperadmin ? (
-          <button onClick={handleNew} style={{ padding: '4px 10px', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}>
+          <button
+            onClick={handleNew}
+            style={{
+              padding: '4px 10px',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-main)',
+              border: 'none',
+              borderRadius: '4px',
+              fontSize: '11.5px',
+              cursor: 'pointer',
+            }}
+          >
             {t('management_companies.new_button')}
           </button>
         ) : null}
@@ -1177,78 +1329,105 @@ export default function ManagementCompaniesModule() {
             gap: '10px',
           }}
         >
-        <input
-          type="text"
-          placeholder={t('management_companies.search_placeholder')}
-          value={searchTerm}
-          onChange={(event) => setSearchTerm(event.target.value)}
-          disabled={readOnly}
-
-          style={styles.input}
-        />
-        <select
-          value={filterStatus}
-          onChange={(event) => setFilterStatus(event.target.value)}
-          disabled={readOnly}
-
-          style={styles.select}
-        >
-          <option value="all">{t('management_companies.all_statuses')}</option>
-          <option value="active">{t('management_companies.active_status')}</option>
-          <option value="inactive">{t('management_companies.inactive_status')}</option>
-          <option value="suspended">{t('management_companies.suspended_status')}</option>
-        </select>
-        <select
-          value={filterMinvu}
-          onChange={(event) => setFilterMinvu(event.target.value)}
-          disabled={readOnly}
-
-          style={styles.select}
-        >
-          <option value="all">{t('management_companies.all_minvu')}</option>
-          <option value="active">{t('management_companies.minvu_active')}</option>
-          <option value="pending">{t('management_companies.minvu_pending')}</option>
-          <option value="suspended">{t('management_companies.minvu_suspended')}</option>
-          <option value="expired">{t('management_companies.minvu_expired')}</option>
-        </select>
-      </div>
+          <input
+            type="text"
+            placeholder={t('management_companies.search_placeholder')}
+            value={searchTerm}
+            onChange={event => setSearchTerm(event.target.value)}
+            disabled={readOnly}
+            style={styles.input}
+          />
+          <select
+            value={filterStatus}
+            onChange={event => setFilterStatus(event.target.value)}
+            disabled={readOnly}
+            style={styles.select}
+          >
+            <option value="all">{t('management_companies.all_statuses')}</option>
+            <option value="active">{t('management_companies.active_status')}</option>
+            <option value="inactive">{t('management_companies.inactive_status')}</option>
+            <option value="suspended">{t('management_companies.suspended_status')}</option>
+          </select>
+          <select
+            value={filterMinvu}
+            onChange={event => setFilterMinvu(event.target.value)}
+            disabled={readOnly}
+            style={styles.select}
+          >
+            <option value="all">{t('management_companies.all_minvu')}</option>
+            <option value="active">{t('management_companies.minvu_active')}</option>
+            <option value="pending">{t('management_companies.minvu_pending')}</option>
+            <option value="suspended">{t('management_companies.minvu_suspended')}</option>
+            <option value="expired">{t('management_companies.minvu_expired')}</option>
+          </select>
+        </div>
       </div>
 
       <div style={styles.tableWrapper}>
         <table style={{ ...styles.table, tableLayout: 'fixed', minWidth: '980px' }}>
           <thead>
             <tr style={styles.thRow}>
-              <th style={{ ...styles.th, width: '24%' }}>{t('management_companies.col_company')}</th>
+              <th style={{ ...styles.th, width: '24%' }}>
+                {t('management_companies.col_company')}
+              </th>
               <th style={{ ...styles.th, width: '12%' }}>{t('management_companies.col_rut')}</th>
               <th style={{ ...styles.th, width: '18%' }}>{t('management_companies.col_rep')}</th>
               <th style={{ ...styles.th, width: '14%' }}>{t('management_companies.col_minvu')}</th>
-              <th style={{ ...styles.th, width: '12%' }}>{t('management_companies.col_commune')}</th>
-              <th style={{ ...styles.th, width: '10%', textAlign: 'center' }}>{t('management_companies.col_status')}</th>
-              <th style={{ ...styles.th, width: '10%', textAlign: 'center' }}>{t('management_companies.col_actions')}</th>
+              <th style={{ ...styles.th, width: '12%' }}>
+                {t('management_companies.col_commune')}
+              </th>
+              <th style={{ ...styles.th, width: '10%', textAlign: 'center' }}>
+                {t('management_companies.col_status')}
+              </th>
+              <th style={{ ...styles.th, width: '10%', textAlign: 'center' }}>
+                {t('management_companies.col_actions')}
+              </th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan="7" style={{ ...styles.td, textAlign: 'center', color: 'var(--text-dim)', padding: '24px' }}>
+                <td
+                  colSpan="7"
+                  style={{
+                    ...styles.td,
+                    textAlign: 'center',
+                    color: 'var(--text-dim)',
+                    padding: '24px',
+                  }}
+                >
                   {t('common.loading')}
                 </td>
               </tr>
             ) : paginatedCompanies.length === 0 ? (
               <tr>
-                <td colSpan="7" style={{ ...styles.td, textAlign: 'center', color: 'var(--text-dim)', padding: '24px' }}>
+                <td
+                  colSpan="7"
+                  style={{
+                    ...styles.td,
+                    textAlign: 'center',
+                    color: 'var(--text-dim)',
+                    padding: '24px',
+                  }}
+                >
                   {t('management_companies.no_companies')}
                 </td>
               </tr>
             ) : (
-              paginatedCompanies.map((company) => (
+              paginatedCompanies.map(company => (
                 <tr key={company.id} style={styles.tr}>
                   <td style={styles.td}>
                     <div style={{ fontWeight: '700', color: 'var(--text-main)' }}>
                       {company.legal_name}
                     </div>
                     {company.fantasy_name ? (
-                      <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                      <div
+                        style={{
+                          fontSize: '12px',
+                          color: 'var(--text-secondary)',
+                          marginTop: '2px',
+                        }}
+                      >
                         {company.fantasy_name}
                       </div>
                     ) : null}
@@ -1259,43 +1438,90 @@ export default function ManagementCompaniesModule() {
                   <td style={styles.td}>
                     <div>{company.legal_rep_name}</div>
                     {company.legal_rep_email ? (
-                      <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                      <div
+                        style={{
+                          fontSize: '12px',
+                          color: 'var(--text-secondary)',
+                          marginTop: '2px',
+                        }}
+                      >
                         {company.legal_rep_email}
                       </div>
                     ) : null}
                   </td>
                   <td style={styles.td}>
                     <div>{company.minvu_registry_number || '—'}</div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                    <div
+                      style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}
+                    >
                       {company.minvu_status || 'pending'}
                     </div>
                   </td>
-                  <td style={styles.td}>
-                    {company.commune || '—'}
-                  </td>
+                  <td style={styles.td}>{company.commune || '—'}</td>
                   <td style={{ ...styles.td, textAlign: 'center' }}>
-                    <span style={{
-                      padding: '3px 8px',
-                      borderRadius: '12px',
-                      fontSize: '10.5px',
-                      fontWeight: '700',
-                      backgroundColor: company.status === 'active' ? 'var(--success-bg)' : company.status === 'suspended' ? 'var(--warning-bg)' : 'var(--danger-bg)',
-                      color: company.status === 'active' ? 'var(--success-text)' : company.status === 'suspended' ? 'var(--warning-text)' : 'var(--danger-text)',
-                    }}>
-                      {company.status === 'active' ? t('management_companies.status_active') : company.status === 'inactive' ? t('management_companies.status_inactive') : company.status === 'suspended' ? t('management_companies.status_suspended') : (company.status || 'active').toUpperCase()}
+                    <span
+                      style={{
+                        padding: '3px 8px',
+                        borderRadius: '12px',
+                        fontSize: '10.5px',
+                        fontWeight: '700',
+                        backgroundColor:
+                          company.status === 'active'
+                            ? 'var(--success-bg)'
+                            : company.status === 'suspended'
+                              ? 'var(--warning-bg)'
+                              : 'var(--danger-bg)',
+                        color:
+                          company.status === 'active'
+                            ? 'var(--success-text)'
+                            : company.status === 'suspended'
+                              ? 'var(--warning-text)'
+                              : 'var(--danger-text)',
+                      }}
+                    >
+                      {company.status === 'active'
+                        ? t('management_companies.status_active')
+                        : company.status === 'inactive'
+                          ? t('management_companies.status_inactive')
+                          : company.status === 'suspended'
+                            ? t('management_companies.status_suspended')
+                            : (company.status || 'active').toUpperCase()}
                     </span>
                   </td>
                   <td style={{ ...styles.td, textAlign: 'center' }}>
-                    <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        gap: '6px',
+                        justifyContent: 'center',
+                        flexWrap: 'wrap',
+                      }}
+                    >
                       <button
                         onClick={() => handleView(company)}
-                        style={{ padding: '4px 10px', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}
+                        style={{
+                          padding: '4px 10px',
+                          backgroundColor: 'var(--bg-card)',
+                          color: 'var(--text-main)',
+                          border: 'none',
+                          borderRadius: '4px',
+                          fontSize: '11.5px',
+                          cursor: 'pointer',
+                        }}
                       >
                         {t('management_companies.view_button')}
                       </button>
                       <button
                         onClick={() => openMembers(company)}
-                        style={{ padding: '4px 10px', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}
+                        style={{
+                          padding: '4px 10px',
+                          backgroundColor: 'var(--bg-card)',
+                          color: 'var(--text-main)',
+                          border: 'none',
+                          borderRadius: '4px',
+                          fontSize: '11.5px',
+                          cursor: 'pointer',
+                        }}
                       >
                         {t('management_companies.members_button')}
                       </button>
@@ -1303,13 +1529,29 @@ export default function ManagementCompaniesModule() {
                         <>
                           <button
                             onClick={() => handleEdit(company)}
-                            style={{ padding: '4px 10px', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}
+                            style={{
+                              padding: '4px 10px',
+                              backgroundColor: 'var(--bg-card)',
+                              color: 'var(--text-main)',
+                              border: 'none',
+                              borderRadius: '4px',
+                              fontSize: '11.5px',
+                              cursor: 'pointer',
+                            }}
                           >
                             {t('management_companies.edit_button')}
                           </button>
                           <button
                             onClick={() => handleDelete(company.id)}
-                            style={{ padding: '4px 10px', backgroundColor: 'var(--danger-bg)', color: 'var(--danger-text)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}
+                            style={{
+                              padding: '4px 10px',
+                              backgroundColor: 'var(--danger-bg)',
+                              color: 'var(--danger-text)',
+                              border: 'none',
+                              borderRadius: '4px',
+                              fontSize: '11.5px',
+                              cursor: 'pointer',
+                            }}
                           >
                             {t('common.delete')}
                           </button>
@@ -1339,7 +1581,7 @@ export default function ManagementCompaniesModule() {
           </span>
           <div style={{ display: 'flex', gap: '8px' }}>
             <button
-              onClick={() => setPage((current) => Math.max(current - 1, 1))}
+              onClick={() => setPage(current => Math.max(current - 1, 1))}
               disabled={page === 1}
               style={{
                 padding: '4px 10px',
@@ -1355,7 +1597,7 @@ export default function ManagementCompaniesModule() {
               {t('common.previous')}
             </button>
             <button
-              onClick={() => setPage((current) => Math.min(current + 1, totalPages))}
+              onClick={() => setPage(current => Math.min(current + 1, totalPages))}
               disabled={page === totalPages}
               style={{
                 padding: '4px 10px',

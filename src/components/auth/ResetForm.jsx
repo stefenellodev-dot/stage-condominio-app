@@ -13,7 +13,7 @@ export default function ResetForm({ email, onSwitchMode }) {
   const { signOut } = useAuth();
   const { t } = useTranslation();
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async e => {
     e.preventDefault();
     setLoading(true);
 
@@ -49,7 +49,7 @@ export default function ResetForm({ email, onSwitchMode }) {
         type="text"
         placeholder="123456"
         value={otpCode}
-        onChange={(e) => setOtpCode(e.target.value)}
+        onChange={e => setOtpCode(e.target.value)}
         maxLength={6}
         autoFocus
         required
@@ -59,7 +59,7 @@ export default function ResetForm({ email, onSwitchMode }) {
         type="password"
         placeholder={t('auth.new_password_placeholder')}
         value={newPassword}
-        onChange={(e) => setNewPassword(e.target.value)}
+        onChange={e => setNewPassword(e.target.value)}
         required
         style={styles.input}
       />
@@ -67,11 +67,7 @@ export default function ResetForm({ email, onSwitchMode }) {
         {loading ? t('common.loading') : t('auth.save_access_btn')}
       </button>
       <p style={styles.toggleText}>
-        <button
-          type="button"
-          onClick={() => onSwitchMode('login')}
-          style={styles.linkButton}
-        >
+        <button type="button" onClick={() => onSwitchMode('login')} style={styles.linkButton}>
           {t('common.cancel')}
         </button>
       </p>

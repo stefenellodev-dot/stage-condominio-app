@@ -44,21 +44,30 @@ export function EmergencyAlertBanner({ condominiumId, userRole, userId }) {
   const bgColor = isEvacuate ? '#b91c1c' : '#c2410c';
 
   return (
-    <div style={{
-      backgroundColor: bgColor,
-      color: 'var(--text-main)',
-      padding: '12px 16px',
-      position: 'sticky',
-      top: 0,
-      zIndex: 9999,
-      boxShadow: '0 4px 6px rgba(0,0,0,0.2)',
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      gap: '12px',
-    }}>
+    <div
+      style={{
+        backgroundColor: bgColor,
+        color: 'var(--text-main)',
+        padding: '12px 16px',
+        position: 'sticky',
+        top: 0,
+        zIndex: 9999,
+        boxShadow: '0 4px 6px rgba(0,0,0,0.2)',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        gap: '12px',
+      }}
+    >
       <div>
-        <div style={{ fontSize: '14px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '1px' }}>
+        <div
+          style={{
+            fontSize: '14px',
+            fontWeight: '800',
+            textTransform: 'uppercase',
+            letterSpacing: '1px',
+          }}
+        >
           🚨 {activeAlert.title}
         </div>
         <div style={{ fontSize: '13px', marginTop: '2px', opacity: 0.95 }}>
@@ -78,7 +87,7 @@ export function EmergencyAlertBanner({ condominiumId, userRole, userId }) {
             fontSize: '12px',
             fontWeight: 'bold',
             cursor: 'pointer',
-            whiteSpace: 'nowrap'
+            whiteSpace: 'nowrap',
           }}
         >
           Dar por Superada

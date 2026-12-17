@@ -12,7 +12,7 @@ export default function LoginForm({ onSwitchMode }) {
   const { showError, showSuccess } = useToast();
   const { t } = useTranslation();
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async e => {
     e.preventDefault();
     setLoading(true);
 
@@ -32,7 +32,7 @@ export default function LoginForm({ onSwitchMode }) {
         type="email"
         placeholder={t('auth.email_placeholder')}
         value={email}
-        onChange={(e) => setEmail(e.target.value)}
+        onChange={e => setEmail(e.target.value)}
         required
         style={styles.input}
       />
@@ -42,18 +42,18 @@ export default function LoginForm({ onSwitchMode }) {
           type={showPassword ? 'text' : 'password'}
           placeholder={t('auth.password_placeholder')}
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={e => setPassword(e.target.value)}
           required
           style={{
             ...styles.input,
             width: '100%',
             paddingRight: '44px',
-            boxSizing: 'border-box'
+            boxSizing: 'border-box',
           }}
         />
         <button
           type="button"
-          onClick={() => setShowPassword((prev) => !prev)}
+          onClick={() => setShowPassword(prev => !prev)}
           title={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
           aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
           style={{
@@ -69,8 +69,8 @@ export default function LoginForm({ onSwitchMode }) {
             color: 'var(--text-dim, #94a3b8)',
             transition: 'color 0.2s ease',
           }}
-          onMouseEnter={(e) => e.currentTarget.style.color = 'var(--text-main, #ffffff)'}
-          onMouseLeave={(e) => e.currentTarget.style.color = 'var(--text-dim, #94a3b8)'}
+          onMouseEnter={e => (e.currentTarget.style.color = 'var(--text-main, #ffffff)')}
+          onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-dim, #94a3b8)')}
         >
           {showPassword ? (
             /* Icono Ojo Tachado (Ocultar) */
@@ -107,11 +107,7 @@ export default function LoginForm({ onSwitchMode }) {
       </div>
 
       <div style={{ textAlign: 'right' }}>
-        <button
-          type="button"
-          onClick={() => onSwitchMode('forgot')}
-          style={styles.linkButtonSmall}
-        >
+        <button type="button" onClick={() => onSwitchMode('forgot')} style={styles.linkButtonSmall}>
           {t('auth.forgot_link')}
         </button>
       </div>
@@ -122,11 +118,7 @@ export default function LoginForm({ onSwitchMode }) {
 
       <p style={styles.toggleText}>
         {t('auth.no_account')}{' '}
-        <button
-          type="button"
-          onClick={() => onSwitchMode('signup')}
-          style={styles.linkButton}
-        >
+        <button type="button" onClick={() => onSwitchMode('signup')} style={styles.linkButton}>
           {t('auth.register_here')}
         </button>
       </p>

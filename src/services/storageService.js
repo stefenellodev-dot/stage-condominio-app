@@ -86,11 +86,9 @@ export const storageService = {
 
     const filePath = `${condominiumId}/${assetId}/${certType}_${folio}.pdf`;
 
-    const { data, error } = await supabase.storage
-      .from('certificaciones')
-      .upload(filePath, file, {
-        upsert: true,
-      });
+    const { data, error } = await supabase.storage.from('certificaciones').upload(filePath, file, {
+      upsert: true,
+    });
 
     if (error) throw error;
     return data.path;
@@ -107,11 +105,9 @@ export const storageService = {
 
     const filePath = `${condominiumId}/${assemblyId}/acta_reducida.pdf`;
 
-    const { data, error } = await supabase.storage
-      .from('actas-asambleas')
-      .upload(filePath, file, {
-        upsert: true,
-      });
+    const { data, error } = await supabase.storage.from('actas-asambleas').upload(filePath, file, {
+      upsert: true,
+    });
 
     if (error) throw error;
     return data.path;
@@ -128,11 +124,9 @@ export const storageService = {
 
     const filePath = `${condominiumId}/${periodId}/${unitNumber}_colilla.pdf`;
 
-    const { data, error } = await supabase.storage
-      .from('colillas')
-      .upload(filePath, file, {
-        upsert: true,
-      });
+    const { data, error } = await supabase.storage.from('colillas').upload(filePath, file, {
+      upsert: true,
+    });
 
     if (error) throw error;
     return data.path;
@@ -157,9 +151,7 @@ export const storageService = {
    * Obtiene la URL pública directa para recursos de libre lectura comunitaria (Certificaciones).
    */
   getPublicUrl(bucketName, path) {
-    const { data } = supabase.storage
-      .from(bucketName)
-      .getPublicUrl(path);
+    const { data } = supabase.storage.from(bucketName).getPublicUrl(path);
 
     return data.publicUrl;
   },
@@ -170,9 +162,7 @@ export const storageService = {
    * @param {string} path - Ruta del archivo.
    */
   async deleteFile(bucketName, path) {
-    const { error } = await supabase.storage
-      .from(bucketName)
-      .remove([path]);
+    const { error } = await supabase.storage.from(bucketName).remove([path]);
 
     if (error) throw error;
     return true;

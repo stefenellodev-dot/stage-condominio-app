@@ -6,7 +6,7 @@ export function usePermissions(module) {
   const role = profile?.role;
 
   return {
-    can: (action) => hasPermission(module, action, role),
+    can: action => hasPermission(module, action, role),
     canCreate: hasPermission(module, 'create', role),
     canEdit: hasPermission(module, 'edit', role),
     canDelete: hasPermission(module, 'delete', role),

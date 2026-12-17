@@ -6,7 +6,8 @@ export const billPdfService = {
    * Genera el PDF a partir del DOM renderizado y lo sube al bucket 'colillas'
    */
   async generateAndUploadBillPdf({ billData, elementRef }) {
-    if (!elementRef || !billData) throw new Error('Referencia de elemento o datos de colilla inválidos.');
+    if (!elementRef || !billData)
+      throw new Error('Referencia de elemento o datos de colilla inválidos.');
 
     const condoId = billData.units?.condominiums?.id;
     const periodId = billData.period_id;
@@ -24,7 +25,7 @@ export const billPdfService = {
       filename: `${unitNumber}_colilla.pdf`,
       image: { type: 'jpeg', quality: 0.98 },
       html2canvas: { scale: 2, useCORS: true },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
     };
 
     // 1. Generar blob del PDF en memoria
@@ -34,12 +35,10 @@ export const billPdfService = {
     const storagePath = `${condoId}/${periodId}/${unitNumber}_colilla.pdf`;
 
     // 3. Subida directa a Supabase Storage
-    const { data, error } = await supabase.storage
-      .from('colillas')
-      .upload(storagePath, pdfBlob, {
-        contentType: 'application/pdf',
-        upsert: true
-      });
+    const { data, error } = await supabase.storage.from('colillas').upload(storagePath, pdfBlob, {
+      contentType: 'application/pdf',
+      upsert: true,
+    });
 
     if (error) throw error;
     return data.path;
@@ -51,5 +50,5 @@ export const billPdfService = {
   async getBillDownloadUrl(condoId, periodId, unitNumber) {
     const storagePath = `${condoId}/${periodId}/${unitNumber}_colilla.pdf`;
     return await storageService.getSignedDownloadUrl('colillas', storagePath, 7200);
-  }
+  },
 };

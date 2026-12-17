@@ -51,11 +51,14 @@ export const es = {
     title: 'Módulo Principal de la Aplicación',
     subtitle: 'Este es el espacio base para los módulos específicos de negocio de este cliente.',
     card1_title: 'Módulos del Negocio',
-    card1_desc: 'Aquí puedes conectar pantallas de catálogo, órdenes, ventas o la lógica particular del proyecto.',
+    card1_desc:
+      'Aquí puedes conectar pantallas de catálogo, órdenes, ventas o la lógica particular del proyecto.',
     card2_title: 'Seguridad y RLS Activo',
-    card2_desc: 'Cualquier tabla nueva que crees en PostgreSQL puede heredar el aislamiento de usuarios y roles.',
+    card2_desc:
+      'Cualquier tabla nueva que crees en PostgreSQL puede heredar el aislamiento de usuarios y roles.',
     card3_title: 'Plantilla Reutilizable',
-    card3_desc: 'La autenticación, perfiles chilenos y administración ya están listos en la barra lateral.',
+    card3_desc:
+      'La autenticación, perfiles chilenos y administración ya están listos en la barra lateral.',
   },
   auth: {
     login_title: 'Iniciar Sesión',
@@ -84,7 +87,7 @@ export const es = {
     photo_title: 'Foto de Perfil',
     change_photo: 'Cambiar Foto',
     uploading: 'Subiendo...',
-    photo_hint: 'Almacenada con RLS en bucket \'avatars\' (máx. 5MB)',
+    photo_hint: "Almacenada con RLS en bucket 'avatars' (máx. 5MB)",
     identification_section: 'Identificación y Nombres',
     first_name: 'Primer Nombre *',
     second_name: 'Segundo Nombre',
@@ -102,7 +105,8 @@ export const es = {
     select_region: 'Seleccione Región',
     select_commune: 'Seleccione Comuna',
     save_info: 'Guardar Información',
-    regular_user_notice: 'ℹ️ Como usuario regular, las políticas RLS te permiten actualizar tus datos pero no modificar usuarios ajenos.',
+    regular_user_notice:
+      'ℹ️ Como usuario regular, las políticas RLS te permiten actualizar tus datos pero no modificar usuarios ajenos.',
   },
   admin: {
     dashboard_title: 'Panel de Administración (CRUD)',
@@ -216,12 +220,12 @@ export const es = {
     new_button: 'Nueva empresa',
     back_to_list: 'Volver al listado',
     edit_button: 'Editar',
-    view_button: 'Ver',
-    view_title: 'Detalle del condominio',
-    read_only_notice: 'Modo solo lectura.',
-    view_button: 'Ver',
-    view_title: 'Detalle de la empresa',
-    read_only_notice: 'Modo solo lectura.',
+    condo_view_button: 'Ver',
+    condo_view_title: 'Detalle del condominio',
+    condo_read_only_notice: 'Modo solo lectura.',
+    company_view_button: 'Ver',
+    company_view_title: 'Detalle de la empresa',
+    company_read_only_notice: 'Modo solo lectura.',
     search_placeholder: '🔍 Buscar por empresa, RUT, representante o comuna...',
     all_statuses: 'Todos los estados',
     active_status: 'Activas',
@@ -710,7 +714,8 @@ export const es = {
     tab_jpl: 'Cobro Judicial JPL (Art. 6)',
     tab_accountability: 'Rendición de Cuentas (Art. 22)',
     loading: 'Cargando datos legales...',
-    cutoff_legal_basis: 'Marco Legal Art. 20: Procede suspender el servicio eléctrico a unidades con 3 o más cuotas impagas, previa notificación fehaciente otorgando plazo fatal.',
+    cutoff_legal_basis:
+      'Marco Legal Art. 20: Procede suspender el servicio eléctrico a unidades con 3 o más cuotas impagas, previa notificación fehaciente otorgando plazo fatal.',
     unit: 'Unidad',
     owner: 'Copropietario',
     unpaid_periods: 'Cuotas Impagas',
@@ -723,12 +728,14 @@ export const es = {
     regular_debt: 'Deuda regular',
     button_notify_cutoff: 'Apercibir Corte',
     button_download_pdf: 'Carta PDF (QR)',
-    jpl_legal_basis: 'Mérito Ejecutivo (Art. 6): Las colillas de cobro constituyen título ejecutivo ante los Juzgados de Policía Local para iniciar juicio sumario de cobro.',
+    jpl_legal_basis:
+      'Mérito Ejecutivo (Art. 6): Las colillas de cobro constituyen título ejecutivo ante los Juzgados de Policía Local para iniciar juicio sumario de cobro.',
     certificate_folio: 'FOLIO',
     certificate_date: 'Fecha',
     certificate_title: 'Certificado de Deuda de Gastos Comunes con Mérito Ejecutivo',
     certificate_article: '(Art. 6° Ley N° 21.442)',
-    certificate_certifies: 'El Administrador certifica que el copropietario de la Unidad N° {unit} adeuda la suma de {amount} CLP, desglosada en {count} períodos:',
+    certificate_certifies:
+      'El Administrador certifica que el copropietario de la Unidad N° {unit} adeuda la suma de {amount} CLP, desglosada en {count} períodos:',
     certificate_period: 'Período',
     certificate_folio_col: 'Folio Colilla',
     certificate_due: 'Vencimiento',
@@ -748,7 +755,8 @@ export const es = {
     expense_category: 'Categoría de Gasto',
     expense_amount: 'Monto Rendido',
     expense_percentage: '% del Total',
-    confirm_cutoff: '¿Confirmas emitir Carta de Apercibimiento Legal de Corte (Art. 20)?\n\n• Unidad: Depto {unit}\n• Cuotas Impagas: {count}\n• Deuda Total: {debt}\n\nSe otorgarán 5 días corridos de plazo fatal.',
+    confirm_cutoff:
+      '¿Confirmas emitir Carta de Apercibimiento Legal de Corte (Art. 20)?\n\n• Unidad: Depto {unit}\n• Cuotas Impagas: {count}\n• Deuda Total: {debt}\n\nSe otorgarán 5 días corridos de plazo fatal.',
     cutoff_success: 'Apercibimiento generado: Folio {folio}.\nPlazo fatal: {deadline}',
     cutoff_error: 'Error al emitir apercibimiento.',
     certificate_error: 'Error al generar certificado judicial.',
@@ -783,9 +791,11 @@ export const es = {
   payments: {
     modal_title: 'Pasarela de Pago Seguro (Modo Integración)',
     payment_approved: '¡Pago Aprobado y Conciliado!',
-    payment_approved_desc: 'Tu colilla quedó pagada en línea ($0 saldo). Se despachó el comprobante a tu correo.',
+    payment_approved_desc:
+      'Tu colilla quedó pagada en línea ($0 saldo). Se despachó el comprobante a tu correo.',
     payment_rejected: 'Pago Rechazado por el Banco',
-    payment_rejected_desc: 'La transacción fue rechazada o cancelada. El saldo de tu unidad permanece sin cambios.',
+    payment_rejected_desc:
+      'La transacción fue rechazada o cancelada. El saldo de tu unidad permanece sin cambios.',
     retry_payment: 'Reintentar Pago',
     sandbox_simulator: 'Simulador Sandbox',
     webpay_fintoc: 'Webpay Plus / Fintoc',

@@ -6,7 +6,7 @@ export const paymentGatewayService = {
   async initiatePayment(billId, provider = ACTIVE_PAYMENT_PROVIDER) {
     const { data, error } = await supabase.rpc('initiate_online_payment', {
       p_bill_id: billId,
-      p_provider: provider
+      p_provider: provider,
     });
     if (error) throw error;
     return data;
@@ -21,9 +21,13 @@ export const paymentGatewayService = {
       p_auth_code: authCode,
       p_payment_type: 'VD',
       p_card_last_digits: cardLastDigits,
-      p_gateway_payload: { simulator: true, timestamp: new Date().toISOString(), channel: 'Webpay Plus Sandbox Simulator' }
+      p_gateway_payload: {
+        simulator: true,
+        timestamp: new Date().toISOString(),
+        channel: 'Webpay Plus Sandbox Simulator',
+      },
     });
     if (error) throw error;
     return data;
-  }
+  },
 };

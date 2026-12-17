@@ -11,17 +11,21 @@ export default function Dashboard() {
   const [activeTab, setActiveTab] = useState('home');
   const [homeKey, setHomeKey] = useState(0);
 
-  const currentBusinessModule = businessModules.find((m) => m.id === activeTab);
+  const currentBusinessModule = businessModules.find(m => m.id === activeTab);
   const BusinessComponent = currentBusinessModule?.component;
 
-  const handleSelectTab = (tab) => {
+  const handleSelectTab = tab => {
     setActiveTab(tab);
     if (tab === 'home') setHomeKey(k => k + 1);
   };
 
   return (
     <AppLayout activeTab={activeTab} onSelectTab={handleSelectTab}>
-      <Suspense fallback={<div style={{ padding: 24, color: 'var(--text-dim, #9aa0a6)' }}>Cargando módulo…</div>}>
+      <Suspense
+        fallback={
+          <div style={{ padding: 24, color: 'var(--text-dim, #9aa0a6)' }}>Cargando módulo…</div>
+        }
+      >
         {activeTab === 'home' && <Home key={homeKey} onNavigate={handleSelectTab} />}
         {BusinessComponent && activeTab !== 'home' && <BusinessComponent />}
       </Suspense>

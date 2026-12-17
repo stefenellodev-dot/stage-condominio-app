@@ -29,7 +29,7 @@ function MainApp() {
     return (
       <ResetForm
         email={activeEmail || session?.user?.email || ''}
-        onSwitchMode={(nextMode) => {
+        onSwitchMode={nextMode => {
           if (nextMode === 'login') setIsPasswordRecovery(false);
           setMode(nextMode);
         }}
@@ -44,7 +44,14 @@ function MainApp() {
   return (
     <div style={styles.container}>
       <div style={styles.card}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '16px',
+          }}
+        >
           <h2 style={{ margin: 0 }}>
             {mode === 'login' && t('auth.login_title')}
             {mode === 'signup' && t('auth.signup_title')}
@@ -70,14 +77,20 @@ function MainApp() {
         {mode === 'login' && <LoginForm onSwitchMode={setMode} />}
         {mode === 'signup' && (
           <SignUpForm
-            onRegistered={(email) => { setActiveEmail(email); setMode('verify'); }}
+            onRegistered={email => {
+              setActiveEmail(email);
+              setMode('verify');
+            }}
             onSwitchMode={setMode}
           />
         )}
         {mode === 'verify' && <VerifyOtpForm email={activeEmail} onSwitchMode={setMode} />}
         {mode === 'forgot' && (
           <ForgotForm
-            onCodeSent={(email) => { setActiveEmail(email); setMode('reset'); }}
+            onCodeSent={email => {
+              setActiveEmail(email);
+              setMode('reset');
+            }}
             onSwitchMode={setMode}
           />
         )}

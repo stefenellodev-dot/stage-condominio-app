@@ -10,7 +10,7 @@ export default function ForgotForm({ onCodeSent, onSwitchMode }) {
   const { showError, showSuccess } = useToast();
   const { t } = useTranslation();
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async e => {
     e.preventDefault();
     setLoading(true);
 
@@ -31,7 +31,7 @@ export default function ForgotForm({ onCodeSent, onSwitchMode }) {
         type="email"
         placeholder={t('auth.email_placeholder')}
         value={email}
-        onChange={(e) => setEmail(e.target.value)}
+        onChange={e => setEmail(e.target.value)}
         required
         style={styles.input}
       />
@@ -39,11 +39,7 @@ export default function ForgotForm({ onCodeSent, onSwitchMode }) {
         {loading ? t('common.loading') : t('auth.send_code_btn')}
       </button>
       <p style={styles.toggleText}>
-        <button
-          type="button"
-          onClick={() => onSwitchMode('login')}
-          style={styles.linkButton}
-        >
+        <button type="button" onClick={() => onSwitchMode('login')} style={styles.linkButton}>
           {t('auth.back_to_login')}
         </button>
       </p>

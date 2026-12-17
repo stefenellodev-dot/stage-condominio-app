@@ -1,15 +1,16 @@
 import jsPDF from 'jspdf';
 import QRCode from 'qrcode';
 
-const formatCLP = (val) => '$' + Math.round(val || 0).toLocaleString('es-CL');
+const formatCLP = val => '$' + Math.round(val || 0).toLocaleString('es-CL');
 
 export const documentPdfService = {
   async generateQRDataUrl(folio) {
     const baseUrl = window.location.origin;
     const verificationUrl = `${baseUrl}/verify?folio=${encodeURIComponent(folio)}`;
     return await QRCode.toDataURL(verificationUrl, {
-      width: 140, margin: 1,
-      color: { dark: '#0f172a', light: '#ffffff' }
+      width: 140,
+      margin: 1,
+      color: { dark: '#0f172a', light: '#ffffff' },
     });
   },
 
@@ -29,7 +30,11 @@ export const documentPdfService = {
     doc.setTextColor(100, 116, 139);
     doc.text(`RUT: ${cert.condo_rut || '—'} — Administración de Copropiedad Inmobiliaria`, left, y);
     y += 4;
-    doc.text(`Destino: ${cert.jpl_court_destination || 'Juzgado de Policía Local Competente'}`, left, y);
+    doc.text(
+      `Destino: ${cert.jpl_court_destination || 'Juzgado de Policía Local Competente'}`,
+      left,
+      y
+    );
 
     doc.setDrawColor(203, 213, 225);
     doc.setFillColor(248, 250, 252);
@@ -61,7 +66,9 @@ export const documentPdfService = {
     doc.setFontSize(9);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(71, 85, 105);
-    doc.text('(Artículo 6° de la Ley N° 21.442 de Copropiedad Inmobiliaria)', 108, y, { align: 'center' });
+    doc.text('(Artículo 6° de la Ley N° 21.442 de Copropiedad Inmobiliaria)', 108, y, {
+      align: 'center',
+    });
 
     y += 12;
     doc.setFontSize(9.5);
@@ -85,7 +92,7 @@ export const documentPdfService = {
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
-    (cert.bills_detail || []).forEach((b) => {
+    (cert.bills_detail || []).forEach(b => {
       doc.setDrawColor(241, 245, 249);
       doc.line(left, y + 6, left + 176, y + 6);
       doc.setTextColor(15, 23, 42);
@@ -119,12 +126,17 @@ export const documentPdfService = {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7.5);
     doc.setTextColor(51, 65, 85);
-    const verifyNote = 'Escanee este código QR con cualquier dispositivo móvil para contrastar la veracidad de este documento directamente en el Registro Central de la Copropiedad.';
+    const verifyNote =
+      'Escanee este código QR con cualquier dispositivo móvil para contrastar la veracidad de este documento directamente en el Registro Central de la Copropiedad.';
     doc.text(doc.splitTextToSize(verifyNote, 136), left + 34, y + 14);
     doc.setFont('courier', 'bold');
     doc.setFontSize(7.5);
     doc.setTextColor(100, 116, 139);
-    doc.text(`HASH SHA-256: ${cert.folio.replace(/[^a-zA-Z0-9]/g, '')}-SEC-AUTH`, left + 34, y + 27);
+    doc.text(
+      `HASH SHA-256: ${cert.folio.replace(/[^a-zA-Z0-9]/g, '')}-SEC-AUTH`,
+      left + 34,
+      y + 27
+    );
 
     y += 48;
     const signCol1 = left + 15;
@@ -144,11 +156,18 @@ export const documentPdfService = {
     doc.setFontSize(7.5);
     doc.setTextColor(100, 116, 139);
     doc.text(cert.condo_name, signCol1 + 27.5, y, { align: 'center' });
-    doc.text(cert.committee_president_name || 'Comité de Administración', signCol2 + 27.5, y, { align: 'center' });
+    doc.text(cert.committee_president_name || 'Comité de Administración', signCol2 + 27.5, y, {
+      align: 'center',
+    });
 
     doc.setFontSize(7);
     doc.setTextColor(148, 163, 184);
-    doc.text('Documento emitido conforme al Art. 6° de la Ley N° 21.442. Válido como Título Ejecutivo en Chile.', 108, 268, { align: 'center' });
+    doc.text(
+      'Documento emitido conforme al Art. 6° de la Ley N° 21.442. Válido como Título Ejecutivo en Chile.',
+      108,
+      268,
+      { align: 'center' }
+    );
 
     doc.save(`Certificado_JPL_${cert.folio}.pdf`);
   },
@@ -198,7 +217,9 @@ export const documentPdfService = {
     doc.setFontSize(9);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(71, 85, 105);
-    doc.text('(Artículo 20° de la Ley N° 21.442 de Copropiedad Inmobiliaria)', 108, y, { align: 'center' });
+    doc.text('(Artículo 20° de la Ley N° 21.442 de Copropiedad Inmobiliaria)', 108, y, {
+      align: 'center',
+    });
 
     y += 14;
     doc.setFontSize(9.5);
@@ -232,7 +253,8 @@ export const documentPdfService = {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7.5);
     doc.setTextColor(71, 85, 105);
-    const qrDesc = 'Escanee este código QR para comprobar la vigencia de la orden de suspensión y su registro en la bitácora legal del edificio.';
+    const qrDesc =
+      'Escanee este código QR para comprobar la vigencia de la orden de suspensión y su registro en la bitácora legal del edificio.';
     doc.text(doc.splitTextToSize(qrDesc, 136), left + 34, y + 14);
     doc.setFont('courier', 'bold');
     doc.setFontSize(7.5);
@@ -255,5 +277,5 @@ export const documentPdfService = {
     doc.text('Ley N° 21.442 de Copropiedad Inmobiliaria', 108, y, { align: 'center' });
 
     doc.save(`Apercibimiento_Corte_${notice.notice_folio || notice.folio}.pdf`);
-  }
+  },
 };

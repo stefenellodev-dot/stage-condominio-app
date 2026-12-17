@@ -77,27 +77,30 @@ export default function ProfileSection() {
       });
       const avatarPath = profile.avatar_url || '';
       if (avatarPath && !avatarPath.startsWith('http')) {
-        supabase.storage.from('avatars').createSignedUrl(avatarPath, 900).then(({ data }) => {
-          setAvatarUrl(data?.signedUrl || '');
-        });
+        supabase.storage
+          .from('avatars')
+          .createSignedUrl(avatarPath, 900)
+          .then(({ data }) => {
+            setAvatarUrl(data?.signedUrl || '');
+          });
       } else {
         setAvatarUrl(avatarPath);
       }
     }
   }, [profile]);
 
-  const handleChange = (e) => {
+  const handleChange = e => {
     const { name, value } = e.target;
     if (name === 'rut') {
-      setFormData((prev) => ({ ...prev, rut: formatRut(value) }));
+      setFormData(prev => ({ ...prev, rut: formatRut(value) }));
     } else if (name === 'regionId') {
-      setFormData((prev) => ({ ...prev, regionId: value, communeId: '' }));
+      setFormData(prev => ({ ...prev, regionId: value, communeId: '' }));
     } else {
-      setFormData((prev) => ({ ...prev, [name]: value }));
+      setFormData(prev => ({ ...prev, [name]: value }));
     }
   };
 
-  const handleAvatarUpload = async (e) => {
+  const handleAvatarUpload = async e => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -131,13 +134,13 @@ export default function ProfileSection() {
     if (updateProfileError) {
       showError(updateProfileError.message);
     } else {
-      setAvatarUrl(finalUrl);
+      setAvatarUrl(filePath);
       showSuccess('Foto de perfil actualizada exitosamente.');
       refreshProfile();
     }
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async e => {
     e.preventDefault();
 
     if (formData.rut && !validateRut(formData.rut)) {
@@ -147,8 +150,8 @@ export default function ProfileSection() {
 
     setLoading(true);
 
-    const selectedRegion = regions.find((r) => r.id === parseInt(formData.regionId, 10));
-    const selectedCommune = communes.find((c) => c.id === parseInt(formData.communeId, 10));
+    const selectedRegion = regions.find(r => r.id === parseInt(formData.regionId, 10));
+    const selectedCommune = communes.find(c => c.id === parseInt(formData.communeId, 10));
     const fullName = `${formData.firstName} ${formData.lastName}`.trim();
 
     const { error } = await supabase
@@ -194,26 +197,46 @@ export default function ProfileSection() {
             <img
               src={avatarUrl}
               alt="Avatar"
-              style={{ width: '84px', height: '84px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--border-focus)' }}
+              style={{
+                width: '84px',
+                height: '84px',
+                borderRadius: '50%',
+                objectFit: 'cover',
+                border: '2px solid var(--border-focus)',
+              }}
             />
           ) : (
-            <div style={{
-              width: '84px', height: '84px', borderRadius: '50%', backgroundColor: 'var(--bg-card)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '28px', border: '2px dashed var(--border-subtle)'
-            }}>
+            <div
+              style={{
+                width: '84px',
+                height: '84px',
+                borderRadius: '50%',
+                backgroundColor: 'var(--bg-card)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '28px',
+                border: '2px dashed var(--border-subtle)',
+              }}
+            >
               👤
             </div>
           )}
         </div>
         <div>
-          <h4 style={{ margin: '0 0 6px', color: 'var(--text-main)' }}>{t('profile.photo_title')}</h4>
-          <label style={{
-            ...styles.buttonAction,
-            display: 'inline-block',
-            cursor: uploadingAvatar ? 'not-allowed' : 'pointer',
-            fontSize: '12px',
-            padding: '6px 12px'
-          }} htmlFor="avatarInput">
+          <h4 style={{ margin: '0 0 6px', color: 'var(--text-main)' }}>
+            {t('profile.photo_title')}
+          </h4>
+          <label
+            style={{
+              ...styles.buttonAction,
+              display: 'inline-block',
+              cursor: uploadingAvatar ? 'not-allowed' : 'pointer',
+              fontSize: '12px',
+              padding: '6px 12px',
+            }}
+            htmlFor="avatarInput"
+          >
             {uploadingAvatar ? t('profile.uploading') : t('profile.change_photo')}
             <input
               id="avatarInput"
@@ -224,20 +247,35 @@ export default function ProfileSection() {
               style={{ display: 'none' }}
             />
           </label>
-          <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-dim)', marginTop: '4px' }}>
+          <span
+            style={{
+              display: 'block',
+              fontSize: '11px',
+              color: 'var(--text-dim)',
+              marginTop: '4px',
+            }}
+          >
             {t('profile.photo_hint')}
           </span>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        <h4 style={{ margin: '0', color: 'var(--primary)', fontSize: '15px' }}>{t('profile.identification_section')}</h4>
+      <form
+        onSubmit={handleSubmit}
+        style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+      >
+        <h4 style={{ margin: '0', color: 'var(--primary)', fontSize: '15px' }}>
+          {t('profile.identification_section')}
+        </h4>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
           <div>
-            <label style={styles.label} htmlFor="firstName">{t('profile.first_name')}</label>
+            <label style={styles.label} htmlFor="firstName">
+              {t('profile.first_name')}
+            </label>
             <input
-              id="firstName" type="text"
+              id="firstName"
+              type="text"
               name="firstName"
               value={formData.firstName}
               onChange={handleChange}
@@ -247,9 +285,12 @@ export default function ProfileSection() {
             />
           </div>
           <div>
-            <label style={styles.label} htmlFor="secondName">{t('profile.second_name')}</label>
+            <label style={styles.label} htmlFor="secondName">
+              {t('profile.second_name')}
+            </label>
             <input
-              id="secondName" type="text"
+              id="secondName"
+              type="text"
               name="secondName"
               value={formData.secondName}
               onChange={handleChange}
@@ -258,9 +299,12 @@ export default function ProfileSection() {
             />
           </div>
           <div>
-            <label style={styles.label} htmlFor="lastName">{t('profile.last_name')}</label>
+            <label style={styles.label} htmlFor="lastName">
+              {t('profile.last_name')}
+            </label>
             <input
-              id="lastName" type="text"
+              id="lastName"
+              type="text"
               name="lastName"
               value={formData.lastName}
               onChange={handleChange}
@@ -270,9 +314,12 @@ export default function ProfileSection() {
             />
           </div>
           <div>
-            <label style={styles.label} htmlFor="secondLastName">{t('profile.second_last_name')}</label>
+            <label style={styles.label} htmlFor="secondLastName">
+              {t('profile.second_last_name')}
+            </label>
             <input
-              id="secondLastName" type="text"
+              id="secondLastName"
+              type="text"
               name="secondLastName"
               value={formData.secondLastName}
               onChange={handleChange}
@@ -284,9 +331,12 @@ export default function ProfileSection() {
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
           <div>
-            <label style={styles.label} htmlFor="rut">{t('profile.rut')}</label>
+            <label style={styles.label} htmlFor="rut">
+              {t('profile.rut')}
+            </label>
             <input
-              id="rut" type="text"
+              id="rut"
+              type="text"
               name="rut"
               placeholder="12.345.678-5"
               value={formData.rut}
@@ -296,9 +346,12 @@ export default function ProfileSection() {
             />
           </div>
           <div>
-            <label style={styles.label} htmlFor="phone">{t('profile.phone')}</label>
+            <label style={styles.label} htmlFor="phone">
+              {t('profile.phone')}
+            </label>
             <input
-              id="phone" type="tel"
+              id="phone"
+              type="tel"
               name="phone"
               placeholder="+56 9 1234 5678"
               value={formData.phone}
@@ -307,9 +360,12 @@ export default function ProfileSection() {
             />
           </div>
           <div>
-            <label style={styles.label} htmlFor="birthDate">{t('profile.birth_date')}</label>
+            <label style={styles.label} htmlFor="birthDate">
+              {t('profile.birth_date')}
+            </label>
             <input
-              id="birthDate" type="date"
+              id="birthDate"
+              type="date"
               name="birthDate"
               value={formData.birthDate}
               onChange={handleChange}
@@ -319,13 +375,18 @@ export default function ProfileSection() {
           </div>
         </div>
 
-        <h4 style={{ margin: '8px 0 0', color: 'var(--primary)', fontSize: '15px' }}>{t('profile.address_section')}</h4>
+        <h4 style={{ margin: '8px 0 0', color: 'var(--primary)', fontSize: '15px' }}>
+          {t('profile.address_section')}
+        </h4>
 
         <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '12px' }}>
           <div>
-            <label style={styles.label} htmlFor="street">{t('profile.street')}</label>
+            <label style={styles.label} htmlFor="street">
+              {t('profile.street')}
+            </label>
             <input
-              id="street" type="text"
+              id="street"
+              type="text"
               name="street"
               value={formData.street}
               onChange={handleChange}
@@ -334,9 +395,12 @@ export default function ProfileSection() {
             />
           </div>
           <div>
-            <label style={styles.label} htmlFor="streetNumber">{t('profile.street_number')}</label>
+            <label style={styles.label} htmlFor="streetNumber">
+              {t('profile.street_number')}
+            </label>
             <input
-              id="streetNumber" type="text"
+              id="streetNumber"
+              type="text"
               name="streetNumber"
               value={formData.streetNumber}
               onChange={handleChange}
@@ -345,9 +409,12 @@ export default function ProfileSection() {
             />
           </div>
           <div>
-            <label style={styles.label} htmlFor="deptOrUnit">{t('profile.dept_unit')}</label>
+            <label style={styles.label} htmlFor="deptOrUnit">
+              {t('profile.dept_unit')}
+            </label>
             <input
-              id="deptOrUnit" type="text"
+              id="deptOrUnit"
+              type="text"
               name="deptOrUnit"
               value={formData.deptOrUnit}
               onChange={handleChange}
@@ -359,34 +426,41 @@ export default function ProfileSection() {
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
           <div>
-            <label style={styles.label} htmlFor="regionId">{t('profile.region')}</label>
+            <label style={styles.label} htmlFor="regionId">
+              {t('profile.region')}
+            </label>
             <select
-              id="regionId" name="regionId"
+              id="regionId"
+              name="regionId"
               value={formData.regionId}
               onChange={handleChange}
               disabled={false}
               style={styles.select}
             >
               <option value="">{t('profile.select_region')}</option>
-              {regions.map((reg) => (
+              {regions.map(reg => (
                 <option key={reg.id} value={reg.id}>
-                  {reg.roman_numeral ? `${reg.roman_numeral} - ` : ''}{reg.name}
+                  {reg.roman_numeral ? `${reg.roman_numeral} - ` : ''}
+                  {reg.name}
                 </option>
               ))}
             </select>
           </div>
 
           <div>
-            <label style={styles.label} htmlFor="communeId">{t('profile.commune')}</label>
+            <label style={styles.label} htmlFor="communeId">
+              {t('profile.commune')}
+            </label>
             <select
-              id="communeId" name="communeId"
+              id="communeId"
+              name="communeId"
               value={formData.communeId}
               onChange={handleChange}
               disabled={!formData.regionId}
               style={styles.select}
             >
               <option value="">{t('profile.select_commune')}</option>
-              {communes.map((com) => (
+              {communes.map(com => (
                 <option key={com.id} value={com.id}>
                   {com.name}
                 </option>

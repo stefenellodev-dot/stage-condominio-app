@@ -27,7 +27,7 @@ const emptyForm = {
   status: 'active',
 };
 
-const isValidEmail = (value) => !value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+const isValidEmail = value => !value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 import { useConfirm } from '../../hooks/useConfirm';
 import { usePermissions } from '../../hooks/usePermissions';
@@ -91,7 +91,11 @@ export default function UsersModule() {
 
   useEffect(() => {
     (async () => {
-      const { data: companiesData } = await supabase.from('management_companies').select('id,legal_name,fantasy_name').is('deleted_at', null).order('legal_name');
+      const { data: companiesData } = await supabase
+        .from('management_companies')
+        .select('id,legal_name,fantasy_name')
+        .is('deleted_at', null)
+        .order('legal_name');
       setCompanies(companiesData || []);
       // Default to '' (show all users) so unassigned users are visible
     })();
@@ -100,7 +104,12 @@ export default function UsersModule() {
   useEffect(() => {
     if (!selectedCompany) return;
     (async () => {
-      const { data } = await supabase.from('condominiums').select('id,name,management_company_id').eq('management_company_id', selectedCompany).is('deleted_at', null).order('name');
+      const { data } = await supabase
+        .from('condominiums')
+        .select('id,name,management_company_id')
+        .eq('management_company_id', selectedCompany)
+        .is('deleted_at', null)
+        .order('name');
       setCondominiums(data || []);
     })();
   }, [selectedCompany]);
@@ -139,9 +148,9 @@ export default function UsersModule() {
     setPage(1);
   }, [searchTerm, filterRole, filterStatus]);
 
-  const handleChange = (event) => {
+  const handleChange = event => {
     const { name, value } = event.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    setForm(prev => ({ ...prev, [name]: value }));
   };
 
   const validateForm = () => {
@@ -171,7 +180,7 @@ export default function UsersModule() {
     setView('form');
   };
 
-  const handleEdit = (user) => {
+  const handleEdit = user => {
     setEditingId(user.id);
     setReadOnly(false);
     setForm({
@@ -196,7 +205,7 @@ export default function UsersModule() {
     setView('form');
   };
 
-  const handleView = (user) => {
+  const handleView = user => {
     setEditingId(user.id);
     setReadOnly(true);
     // Poblar con los datos de la lista de inmediato (evita pantalla vacía)
@@ -260,7 +269,7 @@ export default function UsersModule() {
 
   const { confirm, ConfirmDialogNode } = useConfirm();
 
-  const handleDelete = async (id) => {
+  const handleDelete = async id => {
     if (!(await confirm(t('users.delete_confirm'), { danger: true }))) return;
 
     const { error } = await supabase
@@ -280,7 +289,7 @@ export default function UsersModule() {
     loadUsers();
   };
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = async event => {
     event.preventDefault();
     if (!validateForm()) return;
 
@@ -309,10 +318,7 @@ export default function UsersModule() {
       // Remove role from payload if not superadmin
       if (!isSuperadmin) delete payload.role;
 
-      const { error } = await supabase
-        .from('profiles')
-        .update(payload)
-        .eq('id', editingId);
+      const { error } = await supabase.from('profiles').update(payload).eq('id', editingId);
 
       setSaving(false);
 
@@ -380,7 +386,7 @@ export default function UsersModule() {
     loadUsers();
   };
 
-  const getInitials = (user) => {
+  const getInitials = user => {
     if (user.first_name || user.last_name) {
       const f = user.first_name ? user.first_name[0] : '';
       const l = user.last_name ? user.last_name[0] : '';
@@ -394,39 +400,51 @@ export default function UsersModule() {
 
   const filteredUsers = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
-    return users.filter((user) => {
-      const fullName = `${user.first_name || ''} ${user.last_name || ''} ${user.full_name || ''}`.toLowerCase();
+    return users.filter(user => {
+      const fullName =
+        `${user.first_name || ''} ${user.last_name || ''} ${user.full_name || ''}`.toLowerCase();
       const matchesSearch =
         !term ||
-        [
-          user.email,
-          fullName,
-          user.rut,
-        ]
+        [user.email, fullName, user.rut]
           .filter(Boolean)
-          .some((value) => value.toLowerCase().includes(term));
+          .some(value => value.toLowerCase().includes(term));
 
       const matchesRole = filterRole === 'all' || user.role === filterRole;
       const matchesStatus = filterStatus === 'all' || (user.status || 'active') === filterStatus;
 
       // Filter by selected condominium: show users who own a unit in this condominium
-      const matchesCondo = !selectedCondo || selectedCondo === '' ||
+      const matchesCondo =
+        !selectedCondo ||
+        selectedCondo === '' ||
         user.condominium_id === selectedCondo ||
         units.some(u => u.owner_id === user.id && u.condominium_id === selectedCondo);
 
       // Filter by selected company: show users who own a unit in a condominium of this company
-      const matchesCompany = !selectedCompany || selectedCompany === '' ||
-        condominiums.some(c => c.management_company_id === selectedCompany && (user.condominium_id === c.id || units.some(u => u.owner_id === user.id && u.condominium_id === c.id)));
+      const matchesCompany =
+        !selectedCompany ||
+        selectedCompany === '' ||
+        condominiums.some(
+          c =>
+            c.management_company_id === selectedCompany &&
+            (user.condominium_id === c.id ||
+              units.some(u => u.owner_id === user.id && u.condominium_id === c.id))
+        );
 
       return matchesSearch && matchesRole && matchesStatus && matchesCondo && matchesCompany;
     });
-  }, [users, units, searchTerm, filterRole, filterStatus, selectedCondo, selectedCompany, condominiums]);
+  }, [
+    users,
+    units,
+    searchTerm,
+    filterRole,
+    filterStatus,
+    selectedCondo,
+    selectedCompany,
+    condominiums,
+  ]);
 
   const totalPages = Math.max(1, Math.ceil(filteredUsers.length / perPage));
-  const paginatedUsers = filteredUsers.slice(
-    (page - 1) * perPage,
-    page * perPage
-  );
+  const paginatedUsers = filteredUsers.slice((page - 1) * perPage, page * perPage);
 
   useEffect(() => {
     setPage(1);
@@ -436,32 +454,41 @@ export default function UsersModule() {
   if (view === 'form') {
     return (
       <div style={{ marginTop: '28px' }}>
-        <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '12px',
-          marginBottom: '14px',
-          flexWrap: 'wrap',
-        }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '12px',
+            marginBottom: '14px',
+            flexWrap: 'wrap',
+          }}
+        >
           <div>
             <h3 style={{ margin: '0 0 4px' }}>
               {readOnly
                 ? t('users.view_title')
                 : editingId
-                ? t('users.edit_title')
-                : t('users.new_title')}
+                  ? t('users.edit_title')
+                  : t('users.new_title')}
             </h3>
             <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '13px' }}>
               {t('users.subtitle')}
             </p>
             {readOnly && !form.first_name && !form.last_name ? (
-              <div style={{
-                marginTop: '10px', padding: '10px 12px', borderRadius: '8px',
-                background: 'rgba(250,204,21,0.10)', border: '1px solid rgba(250,204,21,0.35)',
-                color: 'var(--warning-text)', fontSize: '13px',
-              }}>
-                Este perfil tiene datos incompletos: solo se registró el correo electrónico. Los demás campos están vacíos en la base de datos.
+              <div
+                style={{
+                  marginTop: '10px',
+                  padding: '10px 12px',
+                  borderRadius: '8px',
+                  background: 'rgba(250,204,21,0.10)',
+                  border: '1px solid rgba(250,204,21,0.35)',
+                  color: 'var(--warning-text)',
+                  fontSize: '13px',
+                }}
+              >
+                Este perfil tiene datos incompletos: solo se registró el correo electrónico. Los
+                demás campos están vacíos en la base de datos.
               </div>
             ) : null}
           </div>
@@ -477,9 +504,12 @@ export default function UsersModule() {
             </h4>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={styles.label} htmlFor="first_name">{t('users.first_name')}</label>
+                <label style={styles.label} htmlFor="first_name">
+                  {t('users.first_name')}
+                </label>
                 <input
-                  id="first_name" name="first_name"
+                  id="first_name"
+                  name="first_name"
                   value={form.first_name}
                   onChange={handleChange}
                   disabled={readOnly}
@@ -487,9 +517,12 @@ export default function UsersModule() {
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="second_name">{t('users.second_name')}</label>
+                <label style={styles.label} htmlFor="second_name">
+                  {t('users.second_name')}
+                </label>
                 <input
-                  id="second_name" name="second_name"
+                  id="second_name"
+                  name="second_name"
                   value={form.second_name}
                   onChange={handleChange}
                   disabled={readOnly}
@@ -497,9 +530,12 @@ export default function UsersModule() {
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="last_name">{t('users.last_name')}</label>
+                <label style={styles.label} htmlFor="last_name">
+                  {t('users.last_name')}
+                </label>
                 <input
-                  id="last_name" name="last_name"
+                  id="last_name"
+                  name="last_name"
                   value={form.last_name}
                   onChange={handleChange}
                   disabled={readOnly}
@@ -507,9 +543,12 @@ export default function UsersModule() {
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="second_last_name">{t('users.second_last_name')}</label>
+                <label style={styles.label} htmlFor="second_last_name">
+                  {t('users.second_last_name')}
+                </label>
                 <input
-                  id="second_last_name" name="second_last_name"
+                  id="second_last_name"
+                  name="second_last_name"
                   value={form.second_last_name}
                   onChange={handleChange}
                   disabled={readOnly}
@@ -518,9 +557,12 @@ export default function UsersModule() {
               </div>
             </div>
             <div style={{ marginTop: '12px' }}>
-              <label style={styles.label} htmlFor="full_name">{t('users.full_name')}</label>
+              <label style={styles.label} htmlFor="full_name">
+                {t('users.full_name')}
+              </label>
               <input
-                id="full_name" name="full_name"
+                id="full_name"
+                name="full_name"
                 value={form.full_name}
                 onChange={handleChange}
                 disabled={readOnly}
@@ -528,9 +570,12 @@ export default function UsersModule() {
               />
             </div>
             <div style={{ marginTop: '12px' }}>
-              <label style={styles.label} htmlFor="email">{t('users.email')}</label>
+              <label style={styles.label} htmlFor="email">
+                {t('users.email')}
+              </label>
               <input
-                id="email" type="email"
+                id="email"
+                type="email"
                 name="email"
                 value={form.email}
                 onChange={handleChange}
@@ -540,9 +585,12 @@ export default function UsersModule() {
             </div>
             {!editingId ? (
               <div style={{ marginTop: '12px' }}>
-                <label style={styles.label} htmlFor="password">{t('users.password')}</label>
+                <label style={styles.label} htmlFor="password">
+                  {t('users.password')}
+                </label>
                 <input
-                  id="password" type="password"
+                  id="password"
+                  type="password"
                   name="password"
                   value={form.password}
                   onChange={handleChange}
@@ -552,9 +600,12 @@ export default function UsersModule() {
               </div>
             ) : null}
             <div style={{ marginTop: '12px' }}>
-              <label style={styles.label} htmlFor="rut">{t('users.rut')}</label>
+              <label style={styles.label} htmlFor="rut">
+                {t('users.rut')}
+              </label>
               <input
-                id="rut" name="rut"
+                id="rut"
+                name="rut"
                 value={form.rut}
                 onChange={handleChange}
                 disabled={readOnly}
@@ -562,9 +613,12 @@ export default function UsersModule() {
               />
             </div>
             <div style={{ marginTop: '12px' }}>
-              <label style={styles.label} htmlFor="phone">{t('users.phone')}</label>
+              <label style={styles.label} htmlFor="phone">
+                {t('users.phone')}
+              </label>
               <input
-                id="phone" type="tel"
+                id="phone"
+                type="tel"
                 name="phone"
                 value={form.phone}
                 onChange={handleChange}
@@ -573,9 +627,12 @@ export default function UsersModule() {
               />
             </div>
             <div style={{ marginTop: '12px' }}>
-              <label style={styles.label} htmlFor="birth_date">{t('users.birth_date')}</label>
+              <label style={styles.label} htmlFor="birth_date">
+                {t('users.birth_date')}
+              </label>
               <input
-                id="birth_date" type="date"
+                id="birth_date"
+                type="date"
                 name="birth_date"
                 value={form.birth_date}
                 onChange={handleChange}
@@ -584,20 +641,33 @@ export default function UsersModule() {
               />
             </div>
             <div style={{ marginTop: '12px' }}>
-              <label style={styles.label} htmlFor="street">{t('users.street')}</label>
+              <label style={styles.label} htmlFor="street">
+                {t('users.street')}
+              </label>
               <input
-                id="street" name="street"
+                id="street"
+                name="street"
                 value={form.street}
                 onChange={handleChange}
                 disabled={readOnly}
                 style={styles.input}
               />
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '12px' }}>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '12px',
+                marginTop: '12px',
+              }}
+            >
               <div>
-                <label style={styles.label} htmlFor="street_number">{t('users.street_number')}</label>
+                <label style={styles.label} htmlFor="street_number">
+                  {t('users.street_number')}
+                </label>
                 <input
-                  id="street_number" name="street_number"
+                  id="street_number"
+                  name="street_number"
                   value={form.street_number}
                   onChange={handleChange}
                   disabled={readOnly}
@@ -605,9 +675,12 @@ export default function UsersModule() {
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="dept_or_unit">{t('users.dept_or_unit')}</label>
+                <label style={styles.label} htmlFor="dept_or_unit">
+                  {t('users.dept_or_unit')}
+                </label>
                 <input
-                  id="dept_or_unit" name="dept_or_unit"
+                  id="dept_or_unit"
+                  name="dept_or_unit"
                   value={form.dept_or_unit}
                   onChange={handleChange}
                   disabled={readOnly}
@@ -615,11 +688,21 @@ export default function UsersModule() {
                 />
               </div>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '12px' }}>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '12px',
+                marginTop: '12px',
+              }}
+            >
               <div>
-                <label style={styles.label} htmlFor="region">{t('users.region')}</label>
+                <label style={styles.label} htmlFor="region">
+                  {t('users.region')}
+                </label>
                 <input
-                  id="region" name="region"
+                  id="region"
+                  name="region"
                   value={form.region}
                   onChange={handleChange}
                   disabled={readOnly}
@@ -627,9 +710,12 @@ export default function UsersModule() {
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="commune">{t('users.commune')}</label>
+                <label style={styles.label} htmlFor="commune">
+                  {t('users.commune')}
+                </label>
                 <input
-                  id="commune" name="commune"
+                  id="commune"
+                  name="commune"
                   value={form.commune}
                   onChange={handleChange}
                   disabled={readOnly}
@@ -645,9 +731,12 @@ export default function UsersModule() {
             </h4>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={styles.label} htmlFor="role">{t('users.role')}</label>
+                <label style={styles.label} htmlFor="role">
+                  {t('users.role')}
+                </label>
                 <select
-                  id="role" name="role"
+                  id="role"
+                  name="role"
                   value={form.role}
                   onChange={handleChange}
                   disabled={readOnly || !isSuperadmin}
@@ -660,9 +749,12 @@ export default function UsersModule() {
                 </select>
               </div>
               <div>
-                <label style={styles.label} htmlFor="status">{t('users.status')}</label>
+                <label style={styles.label} htmlFor="status">
+                  {t('users.status')}
+                </label>
                 <select
-                  id="status" name="status"
+                  id="status"
+                  name="status"
                   value={form.status}
                   onChange={handleChange}
                   disabled={readOnly}
@@ -677,11 +769,7 @@ export default function UsersModule() {
 
           {!readOnly ? (
             <button type="submit" disabled={saving} style={styles.button}>
-              {saving
-                ? t('common.saving')
-                : editingId
-                ? t('users.save')
-                : t('users.create')}
+              {saving ? t('common.saving') : editingId ? t('users.save') : t('users.create')}
             </button>
           ) : (
             <div style={{ color: 'var(--text-secondary)', fontSize: '13px', marginTop: '8px' }}>
@@ -697,14 +785,16 @@ export default function UsersModule() {
 
   return (
     <div style={{ marginTop: '28px' }}>
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        gap: '12px',
-        marginBottom: '14px',
-        flexWrap: 'wrap',
-      }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '12px',
+          marginBottom: '14px',
+          flexWrap: 'wrap',
+        }}
+      >
         <div>
           <h3 style={{ margin: '0 0 4px' }}>
             {t('users.title')} ({filteredUsers.length})
@@ -722,7 +812,9 @@ export default function UsersModule() {
             >
               <option value="">Todos (sin filtro)</option>
               {companies.map(c => (
-                <option key={c.id} value={c.id}>{c.fantasy_name || c.legal_name}</option>
+                <option key={c.id} value={c.id}>
+                  {c.fantasy_name || c.legal_name}
+                </option>
               ))}
             </select>
           )}
@@ -734,7 +826,9 @@ export default function UsersModule() {
             >
               <option value="">Todos (sin filtro)</option>
               {condominiums.map(c => (
-                <option key={c.id} value={c.id}>{c.name}</option>
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
               ))}
             </select>
           )}
@@ -744,17 +838,30 @@ export default function UsersModule() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '10px', marginBottom: '14px' }}>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '2fr 1fr 1fr',
+          gap: '10px',
+          marginBottom: '14px',
+        }}
+      >
         <input
           type="text"
           placeholder={t('users.search_placeholder')}
           value={searchTerm}
-          onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
+          onChange={e => {
+            setSearchTerm(e.target.value);
+            setPage(1);
+          }}
           style={styles.input}
         />
         <select
           value={filterRole}
-          onChange={(e) => { setFilterRole(e.target.value); setPage(1); }}
+          onChange={e => {
+            setFilterRole(e.target.value);
+            setPage(1);
+          }}
           style={styles.select}
         >
           <option value="all">{t('users.all_roles')}</option>
@@ -765,7 +872,10 @@ export default function UsersModule() {
         </select>
         <select
           value={filterStatus}
-          onChange={(e) => { setFilterStatus(e.target.value); setPage(1); }}
+          onChange={e => {
+            setFilterStatus(e.target.value);
+            setPage(1);
+          }}
           style={styles.select}
         >
           <option value="all">{t('users.all_statuses')}</option>
@@ -778,30 +888,52 @@ export default function UsersModule() {
         <table style={{ ...styles.table, tableLayout: 'fixed', minWidth: '760px' }}>
           <thead>
             <tr style={styles.thRow}>
-              <th style={{ ...styles.th, width: '56px', textAlign: 'center' }}>{t('users.col_photo')}</th>
+              <th style={{ ...styles.th, width: '56px', textAlign: 'center' }}>
+                {t('users.col_photo')}
+              </th>
               <th style={{ ...styles.th, width: '28%' }}>{t('users.col_user')}</th>
               <th style={{ ...styles.th, width: '16%' }}>{t('users.col_rut')}</th>
               <th style={{ ...styles.th, width: '22%' }}>{t('users.col_location')}</th>
               <th style={{ ...styles.th, width: '12%' }}>{t('users.col_role')}</th>
-              <th style={{ ...styles.th, width: '11%', textAlign: 'center' }}>{t('users.col_status')}</th>
-              <th style={{ ...styles.th, width: '11%', textAlign: 'center' }}>{t('users.col_actions')}</th>
+              <th style={{ ...styles.th, width: '11%', textAlign: 'center' }}>
+                {t('users.col_status')}
+              </th>
+              <th style={{ ...styles.th, width: '11%', textAlign: 'center' }}>
+                {t('users.col_actions')}
+              </th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan="7" style={{ ...styles.td, textAlign: 'center', color: 'var(--text-dim)', padding: '24px' }}>
+                <td
+                  colSpan="7"
+                  style={{
+                    ...styles.td,
+                    textAlign: 'center',
+                    color: 'var(--text-dim)',
+                    padding: '24px',
+                  }}
+                >
                   {t('common.loading')}
                 </td>
               </tr>
             ) : paginatedUsers.length === 0 ? (
               <tr>
-                <td colSpan="7" style={{ ...styles.td, textAlign: 'center', color: 'var(--text-dim)', padding: '24px' }}>
+                <td
+                  colSpan="7"
+                  style={{
+                    ...styles.td,
+                    textAlign: 'center',
+                    color: 'var(--text-dim)',
+                    padding: '24px',
+                  }}
+                >
                   {t('users.no_users_found')}
                 </td>
               </tr>
             ) : (
-              paginatedUsers.map((user) => {
+              paginatedUsers.map(user => {
                 const hasRealName = Boolean(user.first_name || user.last_name || user.full_name);
                 const displayName = hasRealName
                   ? `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.full_name
@@ -814,35 +946,65 @@ export default function UsersModule() {
                         <img
                           src={avatarUrls[user.id] || user.avatar_url}
                           alt="Avatar"
-                          style={{ width: '36px', height: '36px', borderRadius: '50%', objectFit: 'cover', display: 'inline-block' }}
+                          style={{
+                            width: '36px',
+                            height: '36px',
+                            borderRadius: '50%',
+                            objectFit: 'cover',
+                            display: 'inline-block',
+                          }}
                         />
                       ) : (
-                        <div style={{
-                          width: '36px', height: '36px', borderRadius: '50%',
-                          backgroundColor: 'var(--border-subtle)', color: 'var(--text-secondary)',
-                          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                          fontSize: '12px', fontWeight: 'bold'
-                        }}>
+                        <div
+                          style={{
+                            width: '36px',
+                            height: '36px',
+                            borderRadius: '50%',
+                            backgroundColor: 'var(--border-subtle)',
+                            color: 'var(--text-secondary)',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '12px',
+                            fontWeight: 'bold',
+                          }}
+                        >
                           {getInitials(user)}
                         </div>
                       )}
                     </td>
 
                     <td style={styles.td}>
-                      <div style={{
-                        fontSize: '13px',
-                        fontWeight: hasRealName ? '600' : '400',
-                        color: hasRealName ? 'var(--text-main)' : 'var(--text-dim)',
-                        fontStyle: hasRealName ? 'normal' : 'italic'
-                      }}>
+                      <div
+                        style={{
+                          fontSize: '13px',
+                          fontWeight: hasRealName ? '600' : '400',
+                          color: hasRealName ? 'var(--text-main)' : 'var(--text-dim)',
+                          fontStyle: hasRealName ? 'normal' : 'italic',
+                        }}
+                      >
                         {displayName}
                       </div>
-                      <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px', wordBreak: 'break-all' }}>
+                      <div
+                        style={{
+                          fontSize: '12px',
+                          color: 'var(--text-secondary)',
+                          marginTop: '2px',
+                          wordBreak: 'break-all',
+                        }}
+                      >
                         {user.email}
                       </div>
                     </td>
 
-                    <td style={{ ...styles.td, whiteSpace: 'nowrap', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
+                    <td
+                      style={{
+                        ...styles.td,
+                        whiteSpace: 'nowrap',
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '12px',
+                      }}
+                    >
                       {user.rut || <span style={{ color: 'var(--text-dim)' }}>—</span>}
                     </td>
 
@@ -850,7 +1012,15 @@ export default function UsersModule() {
                       {user.commune ? (
                         <div style={{ lineHeight: '1.3' }}>
                           <span style={{ color: 'var(--text-main)' }}>{user.commune}</span>
-                          <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-secondary)' }}>{user.region}</span>
+                          <span
+                            style={{
+                              display: 'block',
+                              fontSize: '11px',
+                              color: 'var(--text-secondary)',
+                            }}
+                          >
+                            {user.region}
+                          </span>
                         </div>
                       ) : (
                         <span style={{ color: 'var(--text-dim)' }}>—</span>
@@ -859,24 +1029,26 @@ export default function UsersModule() {
 
                     <td style={styles.td}>
                       {user.role === ROLES.SUPERADMIN ? (
-                        <span style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          padding: '4px 8px',
-                          borderRadius: 'var(--radius-sm)',
-                          backgroundColor: 'rgba(139, 92, 246, 0.15)',
-                          color: 'var(--primary)',
-                          fontSize: '11px',
-                          fontWeight: '700',
-                          letterSpacing: '0.5px'
-                        }}>
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: '4px 8px',
+                            borderRadius: 'var(--radius-sm)',
+                            backgroundColor: 'rgba(139, 92, 246, 0.15)',
+                            color: 'var(--primary)',
+                            fontSize: '11px',
+                            fontWeight: '700',
+                            letterSpacing: '0.5px',
+                          }}
+                        >
                           SUPERADMIN
                         </span>
                       ) : (
                         <select
                           value={user.role || ROLES.USER}
-                          onChange={async (e) => {
+                          onChange={async e => {
                             const newRole = e.target.value;
                             const { error } = await supabase
                               .from('profiles')
@@ -903,7 +1075,8 @@ export default function UsersModule() {
                     <td style={{ ...styles.td, textAlign: 'center' }}>
                       <button
                         onClick={async () => {
-                          const nextStatus = (user.status || 'active') === 'active' ? 'suspended' : 'active';
+                          const nextStatus =
+                            (user.status || 'active') === 'active' ? 'suspended' : 'active';
                           const { error } = await supabase
                             .from('profiles')
                             .update({ status: nextStatus })
@@ -920,12 +1093,21 @@ export default function UsersModule() {
                           padding: '4px 8px',
                           borderRadius: 'var(--radius-sm)',
                           border: 'none',
-                          cursor: (user.id === session?.user?.id || user.role === ROLES.SUPERADMIN) ? 'not-allowed' : 'pointer',
+                          cursor:
+                            user.id === session?.user?.id || user.role === ROLES.SUPERADMIN
+                              ? 'not-allowed'
+                              : 'pointer',
                           fontSize: '11px',
                           fontWeight: '700',
-                          backgroundColor: (user.status || 'active') === 'active' ? 'var(--success-bg)' : 'var(--danger-bg)',
-                          color: (user.status || 'active') === 'active' ? 'var(--success-text)' : 'var(--danger-text)',
-                          opacity: user.role === ROLES.SUPERADMIN ? 0.7 : 1
+                          backgroundColor:
+                            (user.status || 'active') === 'active'
+                              ? 'var(--success-bg)'
+                              : 'var(--danger-bg)',
+                          color:
+                            (user.status || 'active') === 'active'
+                              ? 'var(--success-text)'
+                              : 'var(--danger-text)',
+                          opacity: user.role === ROLES.SUPERADMIN ? 0.7 : 1,
                         }}
                       >
                         {(user.status || 'active').toUpperCase()}
@@ -933,26 +1115,24 @@ export default function UsersModule() {
                     </td>
 
                     <td style={{ ...styles.td, textAlign: 'center' }}>
-                      <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', flexWrap: 'wrap' }}>
-                        <button
-                          onClick={() => handleView(user)}
-                          style={styles.buttonAction}
-                        >
+                      <div
+                        style={{
+                          display: 'flex',
+                          gap: '6px',
+                          justifyContent: 'center',
+                          flexWrap: 'wrap',
+                        }}
+                      >
+                        <button onClick={() => handleView(user)} style={styles.buttonAction}>
                           {t('common.view')}
                         </button>
                         {user.id !== session?.user?.id ? (
-                          <button
-                            onClick={() => handleEdit(user)}
-                            style={styles.buttonAction}
-                          >
+                          <button onClick={() => handleEdit(user)} style={styles.buttonAction}>
                             {t('common.edit')}
                           </button>
                         ) : null}
                         {user.id !== session?.user?.id && user.role !== ROLES.SUPERADMIN ? (
-                          <button
-                            onClick={() => handleDelete(user.id)}
-                            style={styles.btnDelete}
-                          >
+                          <button onClick={() => handleDelete(user.id)} style={styles.btnDelete}>
                             {t('common.delete')}
                           </button>
                         ) : null}
@@ -967,19 +1147,21 @@ export default function UsersModule() {
       </div>
 
       {totalPages > 1 ? (
-        <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginTop: '14px',
-          fontSize: '13px',
-        }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginTop: '14px',
+            fontSize: '13px',
+          }}
+        >
           <span style={{ color: 'var(--text-secondary)' }}>
             {t('common.page')} <strong>{page}</strong> {t('common.of')} {totalPages}
           </span>
           <div style={{ display: 'flex', gap: '8px' }}>
             <button
-              onClick={() => setPage((current) => Math.max(current - 1, 1))}
+              onClick={() => setPage(current => Math.max(current - 1, 1))}
               disabled={page === 1}
               style={{
                 ...styles.buttonAction,
@@ -995,7 +1177,7 @@ export default function UsersModule() {
               {t('common.previous')}
             </button>
             <button
-              onClick={() => setPage((current) => Math.min(current + 1, totalPages))}
+              onClick={() => setPage(current => Math.min(current + 1, totalPages))}
               disabled={page === totalPages}
               style={{
                 ...styles.buttonAction,

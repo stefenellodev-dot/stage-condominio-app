@@ -10,7 +10,7 @@ export default function VerifyOtpForm({ email, onSwitchMode }) {
   const { showError, showSuccess } = useToast();
   const { t } = useTranslation();
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async e => {
     e.preventDefault();
     setLoading(true);
 
@@ -34,7 +34,7 @@ export default function VerifyOtpForm({ email, onSwitchMode }) {
         type="text"
         placeholder="123456"
         value={otpCode}
-        onChange={(e) => setOtpCode(e.target.value)}
+        onChange={e => setOtpCode(e.target.value)}
         maxLength={6}
         autoFocus
         required
@@ -44,11 +44,7 @@ export default function VerifyOtpForm({ email, onSwitchMode }) {
         {loading ? t('common.loading') : t('auth.verify_btn')}
       </button>
       <p style={styles.toggleText}>
-        <button
-          type="button"
-          onClick={() => onSwitchMode('login')}
-          style={styles.linkButton}
-        >
+        <button type="button" onClick={() => onSwitchMode('login')} style={styles.linkButton}>
           {t('auth.back_to_login')}
         </button>
       </p>

@@ -10,7 +10,7 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 
-  const fetchProfile = async (userId) => {
+  const fetchProfile = async userId => {
     if (!userId) {
       setProfile(null);
       return;
@@ -19,33 +19,52 @@ export function AuthProvider({ children }) {
       try {
         const session = await supabase.auth.getSession();
         const token = session?.data?.session?.access_token;
-        if (!token) { setProfile(null); return; }
+        if (!token) {
+          setProfile(null);
+          return;
+        }
         const res = await fetch(
           `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/profiles?select=*&id=eq.${userId}`,
           {
             headers: {
-              'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY,
-              'Authorization': `Bearer ${token}`,
-              'Accept': 'application/vnd.pgrst.object+json',
+              apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${token}`,
+              Accept: 'application/vnd.pgrst.object+json',
               'Cache-Control': 'no-cache',
             },
           }
         );
         if (!res.ok) {
-          console.error('[AuthContext] fetchProfile HTTP', res.status, '(attempt ' + (attempt + 1) + ')');
-          if (attempt < 2) { await new Promise(r => setTimeout(r, 1000)); continue; }
+          console.error(
+            '[AuthContext] fetchProfile HTTP',
+            res.status,
+            '(attempt ' + (attempt + 1) + ')'
+          );
+          if (attempt < 2) {
+            await new Promise(r => setTimeout(r, 1000));
+            continue;
+          }
           setProfile(null);
           return;
         }
         const data = await res.json();
         const profile = Array.isArray(data) ? data[0] : data;
-        if (!profile) { setProfile(null); return; }
+        if (!profile) {
+          setProfile(null);
+          return;
+        }
         console.log('[AuthContext] Profile loaded:', profile.role, profile.email);
         setProfile(profile);
         return;
       } catch (err) {
-        console.error('[AuthContext] fetchProfile unexpected (attempt ' + (attempt + 1) + ')', err?.message || err);
-        if (attempt < 2) { await new Promise(r => setTimeout(r, 1000)); continue; }
+        console.error(
+          '[AuthContext] fetchProfile unexpected (attempt ' + (attempt + 1) + ')',
+          err?.message || err
+        );
+        if (attempt < 2) {
+          await new Promise(r => setTimeout(r, 1000));
+          continue;
+        }
         setProfile(null);
       }
     }
@@ -64,7 +83,9 @@ export function AuthProvider({ children }) {
       }
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
       setSession(session);
       if (event === 'PASSWORD_RECOVERY') {
         setIsPasswordRecovery(true);
@@ -102,8 +123,8 @@ export function AuthProvider({ children }) {
     isSuperadmin: profile?.role === ROLES.SUPERADMIN,
     isAdmin: profile?.role === ROLES.ADMIN || profile?.role === ROLES.SUPERADMIN,
     isConcierge: profile?.role === ROLES.CONCIERGE,
-    hasRole: (role) => profile?.role === role,
-    hasAnyRole: (roles) => Array.isArray(roles) && roles.includes(profile?.role),
+    hasRole: role => profile?.role === role,
+    hasAnyRole: roles => Array.isArray(roles) && roles.includes(profile?.role),
     isPasswordRecovery,
     loading,
     setIsPasswordRecovery,

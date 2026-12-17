@@ -12,7 +12,7 @@ export default function SignUpForm({ onRegistered, onSwitchMode }) {
   const { showError, showSuccess } = useToast();
   const { t } = useTranslation();
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async e => {
     e.preventDefault();
     setLoading(true);
 
@@ -33,7 +33,7 @@ export default function SignUpForm({ onRegistered, onSwitchMode }) {
         type="email"
         placeholder={t('auth.email_placeholder')}
         value={email}
-        onChange={(e) => setEmail(e.target.value)}
+        onChange={e => setEmail(e.target.value)}
         required
         style={styles.input}
       />
@@ -42,7 +42,7 @@ export default function SignUpForm({ onRegistered, onSwitchMode }) {
           type={showPassword ? 'text' : 'password'}
           placeholder={t('auth.password_placeholder')}
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={e => setPassword(e.target.value)}
           required
           style={{
             ...styles.input,
@@ -53,7 +53,7 @@ export default function SignUpForm({ onRegistered, onSwitchMode }) {
         />
         <button
           type="button"
-          onClick={() => setShowPassword((prev) => !prev)}
+          onClick={() => setShowPassword(prev => !prev)}
           title={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
           aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
           style={{
@@ -69,8 +69,8 @@ export default function SignUpForm({ onRegistered, onSwitchMode }) {
             color: 'var(--text-dim, #94a3b8)',
             transition: 'color 0.2s ease',
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--text-main, #ffffff)')}
-          onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-dim, #94a3b8)')}
+          onMouseEnter={e => (e.currentTarget.style.color = 'var(--text-main, #ffffff)')}
+          onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-dim, #94a3b8)')}
         >
           {showPassword ? (
             <svg
@@ -108,11 +108,7 @@ export default function SignUpForm({ onRegistered, onSwitchMode }) {
       </button>
       <p style={styles.toggleText}>
         {t('auth.have_account')}{' '}
-        <button
-          type="button"
-          onClick={() => onSwitchMode('login')}
-          style={styles.linkButton}
-        >
+        <button type="button" onClick={() => onSwitchMode('login')} style={styles.linkButton}>
           {t('auth.login_here')}
         </button>
       </p>

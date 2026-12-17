@@ -26,7 +26,7 @@ export const tokens = {
   fonts: {
     sans: 'var(--font-sans)',
     mono: 'var(--font-mono)',
-  }
+  },
 };
 
 export const styles = {

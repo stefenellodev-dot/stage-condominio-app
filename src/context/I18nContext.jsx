@@ -14,7 +14,7 @@ export function I18nProvider({ children }) {
     localStorage.setItem('app_lang', lang);
   }, [lang]);
 
-  const t = (path) => {
+  const t = path => {
     const keys = path.split('.');
     let current = translations[lang];
 
@@ -28,13 +28,11 @@ export function I18nProvider({ children }) {
   };
 
   const toggleLang = () => {
-    setLang((prev) => (prev === 'es' ? 'en' : 'es'));
+    setLang(prev => (prev === 'es' ? 'en' : 'es'));
   };
 
   return (
-    <I18nContext.Provider value={{ lang, setLang, toggleLang, t }}>
-      {children}
-    </I18nContext.Provider>
+    <I18nContext.Provider value={{ lang, setLang, toggleLang, t }}>{children}</I18nContext.Provider>
   );
 }
 

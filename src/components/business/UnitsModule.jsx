@@ -18,7 +18,7 @@ const emptyForm = {
   status: 'active',
 };
 
-const isValidNumber = (value) => value === '' || !Number.isNaN(Number(value));
+const isValidNumber = value => value === '' || !Number.isNaN(Number(value));
 
 import { useConfirm } from '../../hooks/useConfirm';
 import { usePermissions } from '../../hooks/usePermissions';
@@ -99,16 +99,26 @@ export default function UnitsModule() {
 
   useEffect(() => {
     (async () => {
-      const { data: companiesData } = await supabase.from('management_companies').select('id,legal_name,fantasy_name').is('deleted_at', null).order('legal_name');
+      const { data: companiesData } = await supabase
+        .from('management_companies')
+        .select('id,legal_name,fantasy_name')
+        .is('deleted_at', null)
+        .order('legal_name');
       setCompanies(companiesData || []);
-      if (companiesData && companiesData.length && filterCompany === 'all') setFilterCompany(companiesData[0].id);
+      if (companiesData && companiesData.length && filterCompany === 'all')
+        setFilterCompany(companiesData[0].id);
     })();
   }, []);
 
   useEffect(() => {
     if (filterCompany === 'all') return;
     (async () => {
-      const { data } = await supabase.from('condominiums').select('id, name, management_company_id').eq('management_company_id', filterCompany).is('deleted_at', null).order('name', { ascending: true });
+      const { data } = await supabase
+        .from('condominiums')
+        .select('id, name, management_company_id')
+        .eq('management_company_id', filterCompany)
+        .is('deleted_at', null)
+        .order('name', { ascending: true });
       if (data) {
         setCondominiums(data);
         if (data.length) setFilterCondominium(data[0].id);
@@ -126,9 +136,9 @@ export default function UnitsModule() {
     setPage(1);
   }, [searchTerm, filterStatus, filterType, filterCondominium, filterCompany]);
 
-  const handleChange = (event) => {
+  const handleChange = event => {
     const { name, value } = event.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    setForm(prev => ({ ...prev, [name]: value }));
   };
 
   const validateForm = () => {
@@ -178,7 +188,7 @@ export default function UnitsModule() {
     deleted_at: null,
   });
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = async event => {
     event.preventDefault();
     if (!validateForm()) return;
 
@@ -200,11 +210,7 @@ export default function UnitsModule() {
       return;
     }
 
-    showSuccess(
-      editingId
-        ? t('units.update_success')
-        : t('units.create_success')
-    );
+    showSuccess(editingId ? t('units.update_success') : t('units.create_success'));
     setEditingId(null);
     setForm(emptyForm);
     setView('list');
@@ -218,7 +224,7 @@ export default function UnitsModule() {
     setView('form');
   };
 
-  const handleEdit = (unit) => {
+  const handleEdit = unit => {
     setEditingId(unit.id);
     setReadOnly(false);
     setForm({
@@ -236,7 +242,7 @@ export default function UnitsModule() {
     setView('form');
   };
 
-  const handleView = (unit) => {
+  const handleView = unit => {
     setEditingId(unit.id);
     setReadOnly(true);
     setForm({
@@ -261,7 +267,7 @@ export default function UnitsModule() {
     setView('list');
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = async id => {
     if (!(await confirm(t('units.delete_confirm')))) return;
 
     const { error } = await supabase
@@ -281,64 +287,75 @@ export default function UnitsModule() {
     loadUnits();
   };
 
-  const getCondominiumName = (id) =>
-    condominiums.find((condominium) => condominium.id === id)?.name || '—';
+  const getCondominiumName = id =>
+    condominiums.find(condominium => condominium.id === id)?.name || '—';
 
-  const getCompanyName = (condominiumId) => {
-    const condominium = condominiums.find((item) => item.id === condominiumId);
-    return companies.find((company) => company.id === condominium?.management_company_id)?.legal_name || '—';
+  const getCompanyName = condominiumId => {
+    const condominium = condominiums.find(item => item.id === condominiumId);
+    return (
+      companies.find(company => company.id === condominium?.management_company_id)?.legal_name ||
+      '—'
+    );
   };
 
-  const getOwnerName = (ownerId) => {
-    const owner = owners.find((item) => item.id === ownerId);
+  const getOwnerName = ownerId => {
+    const owner = owners.find(item => item.id === ownerId);
     if (!owner) return '—';
-    return owner.full_name || [owner.first_name, owner.last_name].filter(Boolean).join(' ') || owner.email || '—';
+    return (
+      owner.full_name ||
+      [owner.first_name, owner.last_name].filter(Boolean).join(' ') ||
+      owner.email ||
+      '—'
+    );
   };
 
   const filteredUnits = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
 
-    return units.filter((unit) => {
-      const owner = owners.find((item) => item.id === unit.owner_id);
-      const ownerName = owner?.full_name || [owner?.first_name, owner?.last_name].filter(Boolean).join(' ') || owner?.email || '';
+    return units.filter(unit => {
+      const owner = owners.find(item => item.id === unit.owner_id);
+      const ownerName =
+        owner?.full_name ||
+        [owner?.first_name, owner?.last_name].filter(Boolean).join(' ') ||
+        owner?.email ||
+        '';
       const condominiumName = getCondominiumName(unit.condominium_id);
       const companyName = getCompanyName(unit.condominium_id);
 
       const matchesSearch =
         !term ||
-        [
-          unit.unit_number,
-          unit.unit_type,
-          ownerName,
-          owner?.email,
-          condominiumName,
-          companyName,
-        ]
+        [unit.unit_number, unit.unit_type, ownerName, owner?.email, condominiumName, companyName]
           .filter(Boolean)
-          .some((value) => value.toLowerCase().includes(term));
+          .some(value => value.toLowerCase().includes(term));
 
-      const matchesStatus =
-        filterStatus === 'all' || (unit.status || 'active') === filterStatus;
+      const matchesStatus = filterStatus === 'all' || (unit.status || 'active') === filterStatus;
 
-      const matchesType =
-        filterType === 'all' || unit.unit_type === filterType;
+      const matchesType = filterType === 'all' || unit.unit_type === filterType;
 
       const matchesCondominium =
         filterCondominium === 'all' || unit.condominium_id === filterCondominium;
 
       const matchesCompany =
         filterCompany === 'all' ||
-        condominiums.find((condominium) => condominium.id === unit.condominium_id)?.management_company_id === filterCompany;
+        condominiums.find(condominium => condominium.id === unit.condominium_id)
+          ?.management_company_id === filterCompany;
 
       return matchesSearch && matchesStatus && matchesType && matchesCondominium && matchesCompany;
     });
-  }, [units, owners, condominiums, companies, searchTerm, filterStatus, filterType, filterCondominium, filterCompany]);
+  }, [
+    units,
+    owners,
+    condominiums,
+    companies,
+    searchTerm,
+    filterStatus,
+    filterType,
+    filterCondominium,
+    filterCompany,
+  ]);
 
   const totalPages = Math.max(1, Math.ceil(filteredUnits.length / perPage));
-  const paginatedUnits = filteredUnits.slice(
-    (page - 1) * perPage,
-    page * perPage
-  );
+  const paginatedUnits = filteredUnits.slice((page - 1) * perPage, page * perPage);
 
   useEffect(() => {
     setPage(1);
@@ -362,14 +379,25 @@ export default function UnitsModule() {
               {readOnly
                 ? t('units.view_title')
                 : editingId
-                ? t('units.edit_title')
-                : t('units.new_title')}
+                  ? t('units.edit_title')
+                  : t('units.new_title')}
             </h3>
             <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '13px' }}>
               {t('units.subtitle')}
             </p>
           </div>
-          <button onClick={handleBack} style={{ padding: '4px 10px', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}>
+          <button
+            onClick={handleBack}
+            style={{
+              padding: '4px 10px',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-main)',
+              border: 'none',
+              borderRadius: '4px',
+              fontSize: '11.5px',
+              cursor: 'pointer',
+            }}
+          >
             {t('units.back_to_list')}
           </button>
         </div>
@@ -382,14 +410,27 @@ export default function UnitsModule() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
                 <label style={styles.label}>{t('units.condominium')}</label>
-                <div style={{ padding: '10px 14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)', fontSize: '14px' }}>
-                  {condominiums.find(c => c.id === (form.condominiumId || filterCondominium))?.name || '—'}
+                <div
+                  style={{
+                    padding: '10px 14px',
+                    borderRadius: 'var(--radius-md)',
+                    border: '1px solid var(--border-subtle)',
+                    backgroundColor: 'var(--bg-surface)',
+                    color: 'var(--text-main)',
+                    fontSize: '14px',
+                  }}
+                >
+                  {condominiums.find(c => c.id === (form.condominiumId || filterCondominium))
+                    ?.name || '—'}
                 </div>
               </div>
               <div>
-                <label style={styles.label} htmlFor="unitNumber">{t('units.unit_number')}</label>
+                <label style={styles.label} htmlFor="unitNumber">
+                  {t('units.unit_number')}
+                </label>
                 <input
-                  id="unitNumber" name="unitNumber"
+                  id="unitNumber"
+                  name="unitNumber"
                   value={form.unitNumber}
                   onChange={handleChange}
                   disabled={readOnly}
@@ -397,9 +438,12 @@ export default function UnitsModule() {
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="unitType">{t('units.unit_type')}</label>
+                <label style={styles.label} htmlFor="unitType">
+                  {t('units.unit_type')}
+                </label>
                 <select
-                  id="unitType" name="unitType"
+                  id="unitType"
+                  name="unitType"
                   value={form.unitType}
                   onChange={handleChange}
                   disabled={readOnly}
@@ -413,9 +457,12 @@ export default function UnitsModule() {
                 </select>
               </div>
               <div>
-                <label style={styles.label} htmlFor="floor">{t('units.floor')}</label>
+                <label style={styles.label} htmlFor="floor">
+                  {t('units.floor')}
+                </label>
                 <input
-                  id="floor" type="number"
+                  id="floor"
+                  type="number"
                   min="1"
                   name="floor"
                   value={form.floor}
@@ -425,9 +472,12 @@ export default function UnitsModule() {
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="blockOrTower">{t('units.block')}</label>
+                <label style={styles.label} htmlFor="blockOrTower">
+                  {t('units.block')}
+                </label>
                 <input
-                  id="blockOrTower" name="blockOrTower"
+                  id="blockOrTower"
+                  name="blockOrTower"
                   value={form.blockOrTower}
                   onChange={handleChange}
                   disabled={readOnly}
@@ -435,9 +485,12 @@ export default function UnitsModule() {
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="aliquot">{t('units.aliquot')}</label>
+                <label style={styles.label} htmlFor="aliquot">
+                  {t('units.aliquot')}
+                </label>
                 <input
-                  id="aliquot" type="number"
+                  id="aliquot"
+                  type="number"
                   min="0"
                   max="100"
                   step="0.00001"
@@ -449,9 +502,12 @@ export default function UnitsModule() {
                 />
               </div>
               <div>
-                <label style={styles.label} htmlFor="surfaceM2">{t('units.surface')}</label>
+                <label style={styles.label} htmlFor="surfaceM2">
+                  {t('units.surface')}
+                </label>
                 <input
-                  id="surfaceM2" type="number"
+                  id="surfaceM2"
+                  type="number"
                   min="0"
                   step="0.01"
                   name="surfaceM2"
@@ -470,16 +526,19 @@ export default function UnitsModule() {
             </h4>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={styles.label} htmlFor="ownerId">{t('units.owner')}</label>
+                <label style={styles.label} htmlFor="ownerId">
+                  {t('units.owner')}
+                </label>
                 <select
-                  id="ownerId" name="ownerId"
+                  id="ownerId"
+                  name="ownerId"
                   value={form.ownerId}
                   onChange={handleChange}
                   disabled={readOnly}
                   style={styles.select}
                 >
                   <option value="">{t('units.no_owner')}</option>
-                  {owners.map((owner) => {
+                  {owners.map(owner => {
                     const name =
                       owner.full_name ||
                       [owner.first_name, owner.last_name].filter(Boolean).join(' ') ||
@@ -493,9 +552,12 @@ export default function UnitsModule() {
                 </select>
               </div>
               <div>
-                <label style={styles.label} htmlFor="occupancyStatus">{t('units.occupancy_status')}</label>
+                <label style={styles.label} htmlFor="occupancyStatus">
+                  {t('units.occupancy_status')}
+                </label>
                 <select
-                  id="occupancyStatus" name="occupancyStatus"
+                  id="occupancyStatus"
+                  name="occupancyStatus"
                   value={form.occupancyStatus}
                   onChange={handleChange}
                   disabled={readOnly}
@@ -513,9 +575,12 @@ export default function UnitsModule() {
             <h4 style={{ margin: '0 0 12px', color: 'var(--primary)' }}>Estado operativo</h4>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={styles.label} htmlFor="status">{t('units.status')}</label>
+                <label style={styles.label} htmlFor="status">
+                  {t('units.status')}
+                </label>
                 <select
-                  id="status" name="status"
+                  id="status"
+                  name="status"
                   value={form.status}
                   onChange={handleChange}
                   disabled={readOnly}
@@ -530,12 +595,34 @@ export default function UnitsModule() {
 
           {!readOnly ? (
             <div style={{ display: 'flex', gap: '8px' }}>
-              <button type="submit" disabled={saving} style={{ padding: '4px 10px', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}>
-                {saving
-                  ? t('units.saving')
-                  : editingId ? t('common.save') : t('common.create')}
+              <button
+                type="submit"
+                disabled={saving}
+                style={{
+                  padding: '4px 10px',
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--text-main)',
+                  border: 'none',
+                  borderRadius: '4px',
+                  fontSize: '11.5px',
+                  cursor: 'pointer',
+                }}
+              >
+                {saving ? t('units.saving') : editingId ? t('common.save') : t('common.create')}
               </button>
-              <button type="button" onClick={handleBack} style={{ padding: '4px 10px', backgroundColor: 'var(--danger-bg)', color: 'var(--danger-text)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}>
+              <button
+                type="button"
+                onClick={handleBack}
+                style={{
+                  padding: '4px 10px',
+                  backgroundColor: 'var(--danger-bg)',
+                  color: 'var(--danger-text)',
+                  border: 'none',
+                  borderRadius: '4px',
+                  fontSize: '11.5px',
+                  cursor: 'pointer',
+                }}
+              >
                 {t('common.cancel')}
               </button>
             </div>
@@ -547,7 +634,16 @@ export default function UnitsModule() {
 
   return (
     <div style={{ marginTop: '28px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '14px', flexWrap: 'wrap' }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '12px',
+          marginBottom: '14px',
+          flexWrap: 'wrap',
+        }}
+      >
         <div>
           <h3 style={{ margin: '0 0 4px' }}>
             {t('units.title')} ({filteredUnits.length})
@@ -558,11 +654,33 @@ export default function UnitsModule() {
         </div>
         {canManageUnits && filterCondominium !== 'all' ? (
           view === 'list' ? (
-            <button onClick={handleNew} style={{ padding: '4px 10px', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}>
+            <button
+              onClick={handleNew}
+              style={{
+                padding: '4px 10px',
+                backgroundColor: 'var(--bg-card)',
+                color: 'var(--text-main)',
+                border: 'none',
+                borderRadius: '4px',
+                fontSize: '11.5px',
+                cursor: 'pointer',
+              }}
+            >
               {t('units.new_button')}
             </button>
           ) : (
-            <button onClick={handleBack} style={{ padding: '4px 10px', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}>
+            <button
+              onClick={handleBack}
+              style={{
+                padding: '4px 10px',
+                backgroundColor: 'var(--bg-card)',
+                color: 'var(--text-main)',
+                border: 'none',
+                borderRadius: '4px',
+                fontSize: '11.5px',
+                cursor: 'pointer',
+              }}
+            >
               {t('units.back_to_list')}
             </button>
           )
@@ -570,186 +688,256 @@ export default function UnitsModule() {
       </div>
 
       {view === 'list' && (
-      <div style={{ ...styles.sectionBox, marginBottom: '14px' }}>
-        <h4 style={{ margin: '0 0 12px', color: 'var(--primary)' }}>Filtrar</h4>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
-          {companies.length > 0 && (
+        <div style={{ ...styles.sectionBox, marginBottom: '14px' }}>
+          <h4 style={{ margin: '0 0 12px', color: 'var(--primary)' }}>Filtrar</h4>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
+            {companies.length > 0 && (
+              <select
+                value={filterCompany}
+                onChange={event => setFilterCompany(event.target.value)}
+                style={{ ...styles.select, minWidth: '220px' }}
+              >
+                {companies.map(company => (
+                  <option key={company.id} value={company.id}>
+                    {company.legal_name}
+                  </option>
+                ))}
+              </select>
+            )}
+            {condominiums.length > 0 && (
+              <select
+                value={filterCondominium}
+                onChange={event => setFilterCondominium(event.target.value)}
+                style={{ ...styles.select, minWidth: '240px' }}
+              >
+                {condominiums.map(condominium => (
+                  <option key={condominium.id} value={condominium.id}>
+                    {condominium.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '2fr 1fr 1fr',
+              gap: '10px',
+            }}
+          >
+            <input
+              type="text"
+              placeholder={t('units.search_placeholder')}
+              value={searchTerm}
+              onChange={event => setSearchTerm(event.target.value)}
+              style={styles.input}
+            />
             <select
-              value={filterCompany}
-              onChange={(event) => setFilterCompany(event.target.value)}
-              style={{ ...styles.select, minWidth: '220px' }}
+              value={filterStatus}
+              onChange={event => setFilterStatus(event.target.value)}
+              style={styles.select}
             >
-              {companies.map((company) => (
-                <option key={company.id} value={company.id}>
-                  {company.legal_name}
-                </option>
-              ))}
+              <option value="all">{t('units.all_statuses')}</option>
+              <option value="active">{t('units.active_status')}</option>
+              <option value="inactive">{t('units.inactive_status')}</option>
             </select>
-          )}
-          {condominiums.length > 0 && (
             <select
-              value={filterCondominium}
-              onChange={(event) => setFilterCondominium(event.target.value)}
-              style={{ ...styles.select, minWidth: '240px' }}
+              value={filterType}
+              onChange={event => setFilterType(event.target.value)}
+              style={styles.select}
             >
-              {condominiums.map((condominium) => (
-                <option key={condominium.id} value={condominium.id}>
-                  {condominium.name}
-                </option>
-              ))}
+              <option value="all">{t('units.all_types')}</option>
+              <option value="departamento">{t('units.type_departamento')}</option>
+              <option value="casa">{t('units.type_casa')}</option>
+              <option value="oficina">{t('units.type_oficina')}</option>
+              <option value="local">{t('units.type_local')}</option>
             </select>
-          )}
+          </div>
         </div>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '2fr 1fr 1fr',
-            gap: '10px',
-          }}
-        >
-        <input
-          type="text"
-          placeholder={t('units.search_placeholder')}
-          value={searchTerm}
-          onChange={(event) => setSearchTerm(event.target.value)}
-          style={styles.input}
-        />
-        <select
-          value={filterStatus}
-          onChange={(event) => setFilterStatus(event.target.value)}
-          style={styles.select}
-        >
-          <option value="all">{t('units.all_statuses')}</option>
-          <option value="active">{t('units.active_status')}</option>
-          <option value="inactive">{t('units.inactive_status')}</option>
-        </select>
-        <select
-          value={filterType}
-          onChange={(event) => setFilterType(event.target.value)}
-          style={styles.select}
-        >
-          <option value="all">{t('units.all_types')}</option>
-          <option value="departamento">{t('units.type_departamento')}</option>
-          <option value="casa">{t('units.type_casa')}</option>
-          <option value="oficina">{t('units.type_oficina')}</option>
-          <option value="local">{t('units.type_local')}</option>
-        </select>
-      </div>
-      </div>
       )}
 
       {/* Selectores de empresa y condominio movidos al header */}
 
       {view === 'list' && filterCondominium !== 'all' && (
-            <div style={styles.tableWrapper}>
-        <table style={{ ...styles.table, tableLayout: 'fixed', minWidth: '1080px' }}>
-          <thead>
-            <tr style={styles.thRow}>
-              <th style={{ ...styles.th, width: '10%' }}>{t('units.col_unit')}</th>
-              <th style={{ ...styles.th, width: '12%' }}>{t('units.col_type')}</th>
-              <th style={{ ...styles.th, width: '20%' }}>{t('units.col_condominium')}</th>
-              <th style={{ ...styles.th, width: '16%' }}>{t('units.col_company')}</th>
-              <th style={{ ...styles.th, width: '8%', textAlign: 'center' }}>{t('units.col_floor')}</th>
-              <th style={{ ...styles.th, width: '10%', textAlign: 'center' }}>{t('units.col_aliquot')}</th>
-              <th style={{ ...styles.th, width: '16%' }}>{t('units.col_owner')}</th>
-              <th style={{ ...styles.th, width: '8%', textAlign: 'center' }}>{t('units.col_status')}</th>
-              <th style={{ ...styles.th, width: '10%', textAlign: 'center' }}>{t('units.col_actions')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td colSpan="9" style={{ ...styles.td, textAlign: 'center', color: 'var(--text-dim)', padding: '24px' }}>
-                  {t('common.loading')}
-                </td>
+        <div style={styles.tableWrapper}>
+          <table style={{ ...styles.table, tableLayout: 'fixed', minWidth: '1080px' }}>
+            <thead>
+              <tr style={styles.thRow}>
+                <th style={{ ...styles.th, width: '10%' }}>{t('units.col_unit')}</th>
+                <th style={{ ...styles.th, width: '12%' }}>{t('units.col_type')}</th>
+                <th style={{ ...styles.th, width: '20%' }}>{t('units.col_condominium')}</th>
+                <th style={{ ...styles.th, width: '16%' }}>{t('units.col_company')}</th>
+                <th style={{ ...styles.th, width: '8%', textAlign: 'center' }}>
+                  {t('units.col_floor')}
+                </th>
+                <th style={{ ...styles.th, width: '10%', textAlign: 'center' }}>
+                  {t('units.col_aliquot')}
+                </th>
+                <th style={{ ...styles.th, width: '16%' }}>{t('units.col_owner')}</th>
+                <th style={{ ...styles.th, width: '8%', textAlign: 'center' }}>
+                  {t('units.col_status')}
+                </th>
+                <th style={{ ...styles.th, width: '10%', textAlign: 'center' }}>
+                  {t('units.col_actions')}
+                </th>
               </tr>
-            ) : paginatedUnits.length === 0 ? (
-              <tr>
-                <td colSpan="9" style={{ ...styles.td, textAlign: 'center', color: 'var(--text-dim)', padding: '24px' }}>
-                  {t('units.no_units')}
-                </td>
-              </tr>
-            ) : (
-              paginatedUnits.map((unit) => (
-                <tr key={unit.id} style={styles.tr}>
-                  <td style={styles.td}>
-                    <div style={{ fontWeight: '600', color: 'var(--text-main)' }}>
-                      {unit.unit_number}
-                    </div>
-                    {unit.block_or_tower ? (
-                      <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                        {unit.block_or_tower}
-                      </div>
-                    ) : null}
-                  </td>
-                  <td style={styles.td}>
-                    {unit.unit_type === 'departamento'
-                      ? t('units.type_departamento')
-                      : unit.unit_type === 'casa'
-                      ? t('units.type_casa')
-                      : unit.unit_type === 'oficina'
-                      ? t('units.type_oficina')
-                      : t('units.type_local')}
-                  </td>
-                  <td style={styles.td}>
-                    {getCondominiumName(unit.condominium_id)}
-                  </td>
-                  <td style={styles.td}>
-                    {getCompanyName(unit.condominium_id)}
-                  </td>
-                  <td style={{ ...styles.td, textAlign: 'center' }}>
-                    {unit.floor || '—'}
-                  </td>
-                  <td style={{ ...styles.td, textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
-                    {unit.aliquot ? Number(unit.aliquot).toFixed(5) + '%' : '—'}
-                  </td>
-                  <td style={styles.td}>
-                    {getOwnerName(unit.owner_id)}
-                  </td>
-                  <td style={{ ...styles.td, textAlign: 'center' }}>
-                    <span style={{
-                      padding: '3px 8px',
-                      borderRadius: '12px',
-                      fontSize: '10.5px',
-                      fontWeight: '700',
-                      backgroundColor: (unit.status || 'active') === 'active' ? 'var(--success-bg)' : 'var(--danger-bg)',
-                      color: (unit.status || 'active') === 'active' ? 'var(--success-text)' : 'var(--danger-text)',
-                    }}>
-                      {(unit.status || 'active') === 'active' ? t('units.status_active') : t('units.status_inactive')}
-                    </span>
-                  </td>
-                  <td style={{ ...styles.td, textAlign: 'center' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'center' }}>
-                      <button
-                        onClick={() => handleView(unit)}
-                        style={{ padding: '4px 10px', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}
-                      >
-                        {t('units.view_button')}
-                      </button>
-                      {canManageUnits ? (
-                        <>
-                          <button
-                            onClick={() => handleEdit(unit)}
-                            style={{ padding: '4px 10px', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}
-                          >
-                            {t('units.edit_button')}
-                          </button>
-                          <button
-                            onClick={() => handleDelete(unit.id)}
-                            style={{ padding: '4px 10px', backgroundColor: 'var(--danger-bg)', color: 'var(--danger-text)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}
-                          >
-                            {t('common.delete')}
-                          </button>
-                        </>
-                      ) : null}
-                    </div>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td
+                    colSpan="9"
+                    style={{
+                      ...styles.td,
+                      textAlign: 'center',
+                      color: 'var(--text-dim)',
+                      padding: '24px',
+                    }}
+                  >
+                    {t('common.loading')}
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              ) : paginatedUnits.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan="9"
+                    style={{
+                      ...styles.td,
+                      textAlign: 'center',
+                      color: 'var(--text-dim)',
+                      padding: '24px',
+                    }}
+                  >
+                    {t('units.no_units')}
+                  </td>
+                </tr>
+              ) : (
+                paginatedUnits.map(unit => (
+                  <tr key={unit.id} style={styles.tr}>
+                    <td style={styles.td}>
+                      <div style={{ fontWeight: '600', color: 'var(--text-main)' }}>
+                        {unit.unit_number}
+                      </div>
+                      {unit.block_or_tower ? (
+                        <div
+                          style={{
+                            fontSize: '11px',
+                            color: 'var(--text-secondary)',
+                            marginTop: '2px',
+                          }}
+                        >
+                          {unit.block_or_tower}
+                        </div>
+                      ) : null}
+                    </td>
+                    <td style={styles.td}>
+                      {unit.unit_type === 'departamento'
+                        ? t('units.type_departamento')
+                        : unit.unit_type === 'casa'
+                          ? t('units.type_casa')
+                          : unit.unit_type === 'oficina'
+                            ? t('units.type_oficina')
+                            : t('units.type_local')}
+                    </td>
+                    <td style={styles.td}>{getCondominiumName(unit.condominium_id)}</td>
+                    <td style={styles.td}>{getCompanyName(unit.condominium_id)}</td>
+                    <td style={{ ...styles.td, textAlign: 'center' }}>{unit.floor || '—'}</td>
+                    <td
+                      style={{
+                        ...styles.td,
+                        textAlign: 'center',
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '12px',
+                      }}
+                    >
+                      {unit.aliquot ? Number(unit.aliquot).toFixed(5) + '%' : '—'}
+                    </td>
+                    <td style={styles.td}>{getOwnerName(unit.owner_id)}</td>
+                    <td style={{ ...styles.td, textAlign: 'center' }}>
+                      <span
+                        style={{
+                          padding: '3px 8px',
+                          borderRadius: '12px',
+                          fontSize: '10.5px',
+                          fontWeight: '700',
+                          backgroundColor:
+                            (unit.status || 'active') === 'active'
+                              ? 'var(--success-bg)'
+                              : 'var(--danger-bg)',
+                          color:
+                            (unit.status || 'active') === 'active'
+                              ? 'var(--success-text)'
+                              : 'var(--danger-text)',
+                        }}
+                      >
+                        {(unit.status || 'active') === 'active'
+                          ? t('units.status_active')
+                          : t('units.status_inactive')}
+                      </span>
+                    </td>
+                    <td style={{ ...styles.td, textAlign: 'center' }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '4px',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <button
+                          onClick={() => handleView(unit)}
+                          style={{
+                            padding: '4px 10px',
+                            backgroundColor: 'var(--bg-card)',
+                            color: 'var(--text-main)',
+                            border: 'none',
+                            borderRadius: '4px',
+                            fontSize: '11.5px',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {t('units.view_button')}
+                        </button>
+                        {canManageUnits ? (
+                          <>
+                            <button
+                              onClick={() => handleEdit(unit)}
+                              style={{
+                                padding: '4px 10px',
+                                backgroundColor: 'var(--bg-card)',
+                                color: 'var(--text-main)',
+                                border: 'none',
+                                borderRadius: '4px',
+                                fontSize: '11.5px',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {t('units.edit_button')}
+                            </button>
+                            <button
+                              onClick={() => handleDelete(unit.id)}
+                              style={{
+                                padding: '4px 10px',
+                                backgroundColor: 'var(--danger-bg)',
+                                color: 'var(--danger-text)',
+                                border: 'none',
+                                borderRadius: '4px',
+                                fontSize: '11.5px',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {t('common.delete')}
+                            </button>
+                          </>
+                        ) : null}
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       )}
 
       {totalPages > 1 ? (
@@ -767,7 +955,7 @@ export default function UnitsModule() {
           </span>
           <div style={{ display: 'flex', gap: '8px' }}>
             <button
-              onClick={() => setPage((current) => Math.max(current - 1, 1))}
+              onClick={() => setPage(current => Math.max(current - 1, 1))}
               disabled={page === 1}
               style={{
                 padding: '4px 10px',
@@ -783,7 +971,7 @@ export default function UnitsModule() {
               {t('common.previous')}
             </button>
             <button
-              onClick={() => setPage((current) => Math.min(current + 1, totalPages))}
+              onClick={() => setPage(current => Math.min(current + 1, totalPages))}
               disabled={page === totalPages}
               style={{
                 padding: '4px 10px',

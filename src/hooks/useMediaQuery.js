@@ -8,7 +8,7 @@ export function useMediaQuery(query) {
 
   useEffect(() => {
     const mql = window.matchMedia(query);
-    const handler = (e) => setMatches(e.matches);
+    const handler = e => setMatches(e.matches);
     mql.addEventListener('change', handler);
     setMatches(mql.matches);
     return () => mql.removeEventListener('change', handler);

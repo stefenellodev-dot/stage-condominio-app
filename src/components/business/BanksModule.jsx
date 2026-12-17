@@ -53,7 +53,7 @@ export default function BanksModule() {
     setView('form');
   };
 
-  const handleEdit = (bank) => {
+  const handleEdit = bank => {
     setEditingBank(bank);
     setEditingId(bank.id);
     setForm({
@@ -72,12 +72,12 @@ export default function BanksModule() {
     setForm(emptyForm);
   };
 
-  const handleChange = (e) => {
+  const handleChange = e => {
     const { name, value, type, checked } = e.target;
-    setForm((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+    setForm(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async e => {
     e.preventDefault();
     if (!form.sbif_code.trim() || !form.name.trim() || !form.short_name.trim()) {
       showError('Código, nombre y sigla son obligatorios');
@@ -96,16 +96,11 @@ export default function BanksModule() {
       };
 
       if (editingId) {
-        const { error } = await supabase
-          .from('banks')
-          .update(payload)
-          .eq('id', editingId);
+        const { error } = await supabase.from('banks').update(payload).eq('id', editingId);
         if (error) throw error;
         showSuccess('Banco actualizado correctamente');
       } else {
-        const { error } = await supabase
-          .from('banks')
-          .insert(payload);
+        const { error } = await supabase.from('banks').insert(payload);
         if (error) throw error;
         showSuccess('Banco creado correctamente');
       }
@@ -122,7 +117,7 @@ export default function BanksModule() {
     }
   };
 
-  const handleToggleActive = async (bank) => {
+  const handleToggleActive = async bank => {
     try {
       const { error } = await supabase
         .from('banks')
@@ -137,7 +132,7 @@ export default function BanksModule() {
     }
   };
 
-  const filteredBanks = banks.filter((b) => {
+  const filteredBanks = banks.filter(b => {
     const term = search.trim().toLowerCase();
     const matchesSearch =
       !term ||
@@ -149,23 +144,60 @@ export default function BanksModule() {
   });
 
   if (!isSuperadmin) {
-    return <div style={{ padding: '24px', color: 'var(--text-dim)' }}>Sin permisos para este módulo.</div>;
+    return (
+      <div style={{ padding: '24px', color: 'var(--text-dim)' }}>
+        Sin permisos para este módulo.
+      </div>
+    );
   }
 
   return (
     <div style={{ marginTop: '28px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '14px', flexWrap: 'wrap' }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '12px',
+          marginBottom: '14px',
+          flexWrap: 'wrap',
+        }}
+      >
         <div>
           <h3 style={{ margin: '0 0 4px' }}>Bancos e Instituciones Financieras ({banks.length})</h3>
-          <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '13px' }}>Catálogo de bancos e instituciones financieras de Chile (CMF/SBIF).</p>
+          <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '13px' }}>
+            Catálogo de bancos e instituciones financieras de Chile (CMF/SBIF).
+          </p>
         </div>
         {view === 'list' && (
-          <button style={{ padding: '4px 10px', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }} onClick={handleNew}>
+          <button
+            style={{
+              padding: '4px 10px',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-main)',
+              border: 'none',
+              borderRadius: '4px',
+              fontSize: '11.5px',
+              cursor: 'pointer',
+            }}
+            onClick={handleNew}
+          >
             + Nuevo Banco
           </button>
         )}
         {view === 'form' && (
-          <button style={{ padding: '4px 10px', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }} onClick={handleBack}>
+          <button
+            style={{
+              padding: '4px 10px',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-main)',
+              border: 'none',
+              borderRadius: '4px',
+              fontSize: '11.5px',
+              cursor: 'pointer',
+            }}
+            onClick={handleBack}
+          >
             Volver al listado
           </button>
         )}
@@ -180,12 +212,12 @@ export default function BanksModule() {
                 type="text"
                 placeholder="Buscar por nombre, sigla o código SBIF..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={e => setSearch(e.target.value)}
                 style={{ ...styles.input, minWidth: '240px' }}
               />
               <select
                 value={filterType}
-                onChange={(e) => setFilterType(e.target.value)}
+                onChange={e => setFilterType(e.target.value)}
                 style={{ ...styles.select, minWidth: '200px' }}
               >
                 <option value="all">Todas las instituciones ({banks.length})</option>
@@ -210,55 +242,107 @@ export default function BanksModule() {
               </thead>
               <tbody>
                 {filteredBanks.length === 0 ? (
-                  <tr><td colSpan="6" style={{ ...styles.td, textAlign: 'center', color: 'var(--text-dim)', padding: '24px' }}>Sin bancos registrados.</td></tr>
-                ) : filteredBanks.map((bank) => (
-                  <tr key={bank.id} style={styles.tr}>
-                    <td style={{ ...styles.td, fontFamily: 'var(--font-mono)', fontWeight: '700', color: 'var(--primary)' }}>
-                      {bank.sbif_code}
-                    </td>
-                    <td style={{ ...styles.td, fontWeight: '600', color: 'var(--text-main)' }}>
-                      {bank.name}
-                    </td>
-                    <td style={{ ...styles.td, color: 'var(--text-secondary)' }}>
-                      {bank.short_name}
-                    </td>
-                    <td style={{ ...styles.td, textTransform: 'capitalize', color: 'var(--text-dim)' }}>
-                      {bank.institution_type}
-                    </td>
-                    <td style={{ ...styles.td, textAlign: 'center' }}>
-                      <span style={{
-                        padding: '3px 8px',
-                        borderRadius: '12px',
-                        fontSize: '10.5px',
-                        fontWeight: '700',
-                        backgroundColor: bank.is_active ? 'var(--success-bg)' : 'var(--danger-bg)',
-                        color: bank.is_active ? 'var(--success-text)' : 'var(--danger-text)',
-                      }}>
-                        {bank.is_active ? t('banks.status_active') : t('banks.status_inactive')}
-                      </span>
-                    </td>
-                    <td style={{ ...styles.td, textAlign: 'center' }}>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'center' }}>
-                        <button
-                          onClick={() => handleEdit(bank)}
-                          style={{ padding: '4px 10px', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}
-                        >
-                          Editar
-                        </button>
-                        <button
-                          onClick={() => handleToggleActive(bank)}
-                          style={{
-                            padding: '4px 10px', borderRadius: '4px', border: 'none', fontSize: '11.5px', cursor: 'pointer',
-                            backgroundColor: bank.is_active ? 'var(--danger-bg)' : 'var(--success-bg)',
-                            color: bank.is_active ? 'var(--danger-text)' : 'var(--success-text)',
-                          }}
-                        >
-                          {bank.is_active ? 'Desactivar' : 'Activar'}
-                        </button>
-                      </div>
+                  <tr>
+                    <td
+                      colSpan="6"
+                      style={{
+                        ...styles.td,
+                        textAlign: 'center',
+                        color: 'var(--text-dim)',
+                        padding: '24px',
+                      }}
+                    >
+                      Sin bancos registrados.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  filteredBanks.map(bank => (
+                    <tr key={bank.id} style={styles.tr}>
+                      <td
+                        style={{
+                          ...styles.td,
+                          fontFamily: 'var(--font-mono)',
+                          fontWeight: '700',
+                          color: 'var(--primary)',
+                        }}
+                      >
+                        {bank.sbif_code}
+                      </td>
+                      <td style={{ ...styles.td, fontWeight: '600', color: 'var(--text-main)' }}>
+                        {bank.name}
+                      </td>
+                      <td style={{ ...styles.td, color: 'var(--text-secondary)' }}>
+                        {bank.short_name}
+                      </td>
+                      <td
+                        style={{
+                          ...styles.td,
+                          textTransform: 'capitalize',
+                          color: 'var(--text-dim)',
+                        }}
+                      >
+                        {bank.institution_type}
+                      </td>
+                      <td style={{ ...styles.td, textAlign: 'center' }}>
+                        <span
+                          style={{
+                            padding: '3px 8px',
+                            borderRadius: '12px',
+                            fontSize: '10.5px',
+                            fontWeight: '700',
+                            backgroundColor: bank.is_active
+                              ? 'var(--success-bg)'
+                              : 'var(--danger-bg)',
+                            color: bank.is_active ? 'var(--success-text)' : 'var(--danger-text)',
+                          }}
+                        >
+                          {bank.is_active ? t('banks.status_active') : t('banks.status_inactive')}
+                        </span>
+                      </td>
+                      <td style={{ ...styles.td, textAlign: 'center' }}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '4px',
+                            alignItems: 'center',
+                          }}
+                        >
+                          <button
+                            onClick={() => handleEdit(bank)}
+                            style={{
+                              padding: '4px 10px',
+                              backgroundColor: 'var(--bg-card)',
+                              color: 'var(--text-main)',
+                              border: 'none',
+                              borderRadius: '4px',
+                              fontSize: '11.5px',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Editar
+                          </button>
+                          <button
+                            onClick={() => handleToggleActive(bank)}
+                            style={{
+                              padding: '4px 10px',
+                              borderRadius: '4px',
+                              border: 'none',
+                              fontSize: '11.5px',
+                              cursor: 'pointer',
+                              backgroundColor: bank.is_active
+                                ? 'var(--danger-bg)'
+                                : 'var(--success-bg)',
+                              color: bank.is_active ? 'var(--danger-text)' : 'var(--success-text)',
+                            }}
+                          >
+                            {bank.is_active ? 'Desactivar' : 'Activar'}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -267,10 +351,14 @@ export default function BanksModule() {
 
       {view === 'form' && (
         <div style={{ ...styles.sectionBox, marginBottom: '16px' }}>
-          <h3 style={{ margin: '0 0 12px', fontSize: '14px', fontWeight: '800' }}>{editingBank ? 'Editar Institución Financiera' : 'Registrar Nuevo Banco'}</h3>
+          <h3 style={{ margin: '0 0 12px', fontSize: '14px', fontWeight: '800' }}>
+            {editingBank ? 'Editar Institución Financiera' : 'Registrar Nuevo Banco'}
+          </h3>
           <form onSubmit={handleSubmit} style={styles.form}>
             <section style={styles.sectionBox}>
-              <h4 style={{ margin: '0 0 12px', color: 'var(--primary)' }}>Datos de la institución</h4>
+              <h4 style={{ margin: '0 0 12px', color: 'var(--primary)' }}>
+                Datos de la institución
+              </h4>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '12px' }}>
                 <div>
                   <label style={styles.label}>Código CMF/SBIF *</label>
@@ -299,7 +387,14 @@ export default function BanksModule() {
                   </select>
                 </div>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '8px' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: '12px',
+                  marginTop: '8px',
+                }}
+              >
                 <div>
                   <label style={styles.label}>Nombre oficial *</label>
                   <input
@@ -325,7 +420,16 @@ export default function BanksModule() {
                   />
                 </div>
               </div>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', cursor: 'pointer', marginTop: '8px' }}>
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  fontSize: '13px',
+                  cursor: 'pointer',
+                  marginTop: '8px',
+                }}
+              >
                 <input
                   type="checkbox"
                   name="is_active"
@@ -336,10 +440,34 @@ export default function BanksModule() {
               </label>
             </section>
             <div style={{ display: 'flex', gap: '8px' }}>
-              <button type="submit" disabled={saving} style={{ padding: '4px 10px', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}>
+              <button
+                type="submit"
+                disabled={saving}
+                style={{
+                  padding: '4px 10px',
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--text-main)',
+                  border: 'none',
+                  borderRadius: '4px',
+                  fontSize: '11.5px',
+                  cursor: 'pointer',
+                }}
+              >
                 {saving ? 'Guardando...' : editingBank ? 'Guardar' : 'Crear'}
               </button>
-              <button type="button" onClick={handleBack} style={{ padding: '4px 10px', backgroundColor: 'var(--danger-bg)', color: 'var(--danger-text)', border: 'none', borderRadius: '4px', fontSize: '11.5px', cursor: 'pointer' }}>
+              <button
+                type="button"
+                onClick={handleBack}
+                style={{
+                  padding: '4px 10px',
+                  backgroundColor: 'var(--danger-bg)',
+                  color: 'var(--danger-text)',
+                  border: 'none',
+                  borderRadius: '4px',
+                  fontSize: '11.5px',
+                  cursor: 'pointer',
+                }}
+              >
                 Cancelar
               </button>
             </div>
