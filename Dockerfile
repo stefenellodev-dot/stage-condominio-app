@@ -4,6 +4,8 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY . ./
 RUN npm run build
+# Copy serve.json to dist for security headers
+COPY serve.json ./dist/
 
 FROM docker.io/library/node:22-alpine
 WORKDIR /app
